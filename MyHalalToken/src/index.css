@@ -1,0 +1,97 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 20% 7%; /* Dark blue-gray */
+    --foreground: 210 40% 98%; /* Light gray for text */
+
+    --muted: 220 15% 15%; /* Slightly lighter dark */
+    --muted-foreground: 210 30% 70%; /* Muted text color */
+
+    --popover: 220 20% 5%; /* Even darker for popovers */
+    --popover-foreground: 210 40% 98%;
+
+    --card: 220 18% 10%; /* Dark card background */
+    --card-foreground: 210 40% 98%;
+
+    --border: 220 15% 25%; /* Subtle border color */
+    --input: 220 15% 25%; /* Input border */
+
+    --primary: 150 60% 50%; /* Halal Green */
+    --primary-foreground: 20 0% 100%; /* White text on primary */
+
+    --secondary: 210 70% 60%; /* Tech Blue */
+    --secondary-foreground: 20 0% 100%; /* White text on secondary */
+
+    --accent: 160 50% 60%; /* Lighter Green/Teal accent */
+    --accent-foreground: 220 20% 7%;
+
+    --destructive: 0 60% 50%; /* Red for destructive actions */
+    --destructive-foreground: 210 40% 98%;
+
+    --ring: 150 60% 50%; /* Green for focus rings */
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    /* Keep dark theme variables consistent, or adjust if needed for specific dark mode overrides */
+    --background: 220 20% 7%;
+    --foreground: 210 40% 98%;
+    --muted: 220 15% 15%;
+    --muted-foreground: 210 30% 70%;
+    --popover: 220 20% 5%;
+    --popover-foreground: 210 40% 98%;
+    --card: 220 18% 10%;
+    --card-foreground: 210 40% 98%;
+    --border: 220 15% 25%;
+    --input: 220 15% 25%;
+    --primary: 150 60% 50%;
+    --primary-foreground: 20 0% 100%;
+    --secondary: 210 70% 60%;
+    --secondary-foreground: 20 0% 100%;
+    --accent: 160 50% 60%;
+    --accent-foreground: 220 20% 7%;
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 210 40% 98%;
+    --ring: 150 60% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', sans-serif; /* Example: Using Inter font */
+  }
+  /* Add Inter font import in index.html or via CSS */
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+}
+
+/* Custom scrollbar for a more modern look */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-muted/50;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-primary/70 rounded-md;
+}
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-primary;
+}
+
+/* Glassmorphism utility */
+.glassmorphic {
+  background: rgba(255, 255, 255, 0.05); /* Very subtle white */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1); /* Subtle border */
+}
