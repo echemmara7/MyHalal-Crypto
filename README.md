@@ -238,29 +238,34 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🗺️ Roadmap
 
-### Phase 1 (Current)
-- ✅ Core token functionality
-- ✅ Zakat calculator
-- ✅ Tiered staking
-- ✅ Basic governance
+```mermaid
+timeline
+    title 🗺️ MyHalal Platform Roadmap (2024)
 
-### Phase 2 (Q2 2024)
-- 🔄 Advanced governance features
-- 🔄 Mobile application
-- 🔄 Additional DeFi integrations
-- 🔄 Multi-language support
+    section Phase 1 (Current)
+      ✅ Core token functionality
+      ✅ Zakat calculator
+      ✅ Tiered staking
+      ✅ Basic governance
 
-### Phase 3 (Q3 2024)
-- 📋 NFT marketplace
-- 📋 Lending protocols
-- 📋 Insurance products
-- 📋 Cross-chain expansion
+    section Phase 2 (Q2 2024)
+      🔄 Advanced governance features
+      🔄 Mobile application
+      🔄 Additional DeFi integrations
+      🔄 Multi-language support
 
-### Phase 4 (Q4 2024)
-- 📋 Institutional features
-- 📋 Regulatory compliance
-- 📋 Global partnerships
-- 📋 Educational platform
+    section Phase 3 (Q3 2024)
+      📋 NFT marketplace
+      📋 Lending protocols
+      📋 Insurance products
+      📋 Cross-chain expansion
+
+    section Phase 4 (Q4 2024)
+      📋 Institutional features
+      📋 Regulatory compliance
+      📋 Global partnerships
+      📋 Educational platform
+```
 
 ## 📊 Statistics
 
