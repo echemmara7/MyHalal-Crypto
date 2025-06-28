@@ -11,7 +11,9 @@ const CONTRACT_ADDRESSES = {
   MyHalalToken: process.env.REACT_APP_TOKEN_ADDRESS || '',
   HalalCompliance: process.env.REACT_APP_COMPLIANCE_ADDRESS || '',
   HalalStaking: process.env.REACT_APP_STAKING_ADDRESS || '',
-  CoinbaseConnector: process.env.REACT_APP_CONNECTOR_ADDRESS || ''
+  CoinbaseConnector: process.env.REACT_APP_CONNECTOR_ADDRESS || '',
+  ZakatCalculator: process.env.REACT_APP_ZAKAT_ADDRESS || '',
+  GovernanceToken: process.env.REACT_APP_GOVERNANCE_ADDRESS || ''
 };
 
 // Supported networks
@@ -173,6 +175,26 @@ class Web3Service {
         connection
       );
     }
+    
+    // Initialize Zakat calculator contract
+    if (CONTRACT_ADDRESSES.ZakatCalculator) {
+      // Note: We'll need to create the ABI file for ZakatCalculator
+      this.contracts.zakat = new ethers.Contract(
+        CONTRACT_ADDRESSES.ZakatCalculator,
+        [], // Will be populated when ABI is available
+        connection
+      );
+    }
+    
+    // Initialize Governance token contract
+    if (CONTRACT_ADDRESSES.GovernanceToken) {
+      // Note: We'll need to create the ABI file for GovernanceToken
+      this.contracts.governance = new ethers.Contract(
+        CONTRACT_ADDRESSES.GovernanceToken,
+        [], // Will be populated when ABI is available
+        connection
+      );
+    }
   }
 
   /**
@@ -245,25 +267,72 @@ class Web3Service {
   }
 
   /**
-   * Get staking information for an address
+   * Get enhanced staking information for an address
    */
   async getStakingInfo(address = null) {
-    if (!this.contracts.staking) return { staked: '0', rewards: '0' };
+    if (!this.contracts.staking) return { 
+      staked: '0', 
+      rewards: '0', 
+      tier: 0, 
+      timeUntilWithdraw: 0,
+      totalRewardsClaimed: '0'
+    };
     
     const targetAddress = address || this.account;
-    if (!targetAddress) return { staked: '0', rewards: '0' };
+    if (!targetAddress) return { 
+      staked: '0', 
+      rewards: '0', 
+      tier: 0, 
+      timeUntilWithdraw: 0,
+      totalRewardsClaimed: '0'
+    };
     
     try {
-      const staked = await this.contracts.staking.balanceOf(targetAddress);
-      const rewards = await this.contracts.staking.earned(targetAddress);
+      // Get comprehensive user stake info
+      const userStakeInfo = await this.contracts.staking.getUserStakeInfo(targetAddress);
       
       return {
-        staked: ethers.formatEther(staked),
-        rewards: ethers.formatEther(rewards)
+        staked: ethers.formatEther(userStakeInfo.amount),
+        rewards: ethers.formatEther(userStakeInfo.pendingRewards),
+        tier: userStakeInfo.tier,
+        timeUntilWithdraw: userStakeInfo.timeUntilWithdraw.toString(),
+        totalRewardsClaimed: ethers.formatEther(userStakeInfo.totalRewardsClaimed),
+        isActive: userStakeInfo.isActive,
+        stakingTimestamp: userStakeInfo.stakingTimestamp.toString(),
+        lastRewardClaim: userStakeInfo.lastRewardClaim.toString()
       };
     } catch (error) {
       console.error('Error getting staking info:', error);
-      return { staked: '0', rewards: '0' };
+      return { 
+        staked: '0', 
+        rewards: '0', 
+        tier: 0, 
+        timeUntilWithdraw: 0,
+        totalRewardsClaimed: '0'
+      };
+    }
+  }
+
+  /**
+   * Get all staking tiers information
+   */
+  async getStakingTiers() {
+    if (!this.contracts.staking) return [];
+    
+    try {
+      const tiersInfo = await this.contracts.staking.getAllTiers();
+      
+      return tiersInfo.tierIds.map((id, index) => ({
+        id: id,
+        name: tiersInfo.names[index],
+        minAmount: ethers.formatEther(tiersInfo.minAmounts[index]),
+        multiplier: tiersInfo.multipliers[index].toString(),
+        period: tiersInfo.periods[index].toString(),
+        totalStaked: ethers.formatEther(tiersInfo.totalStaked[index])
+      }));
+    } catch (error) {
+      console.error('Error getting staking tiers:', error);
+      return [];
     }
   }
 
@@ -372,6 +441,300 @@ class Web3Service {
       console.error('Error checking halal compliance:', error);
       return false;
     }
+  }
+
+  // ===== ZAKAT CALCULATOR FUNCTIONS =====
+
+  /**
+   * Calculate zakat for user's holdings
+   */
+  async calculateZakat(tokenAddress = null) {
+    if (!this.contracts.zakat || !this.account) {
+      throw new Error('Zakat calculator not available or not connected');
+    }
+    
+    const targetToken = tokenAddress || CONTRACT_ADDRESSES.MyHalalToken;
+    
+    try {
+      const result = await this.contracts.zakat.calculateZakat(this.account, targetToken);
+      return {
+        zakatDue: ethers.formatEther(result.zakatDue),
+        isEligible: result.isEligible
+      };
+    } catch (error) {
+      console.error('Error calculating zakat:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Register holdings for zakat calculation
+   */
+  async registerHoldings(tokenAddress, amount) {
+    if (!this.contracts.zakat || !this.account) {
+      throw new Error('Zakat calculator not available or not connected');
+    }
+    
+    try {
+      const amountWei = ethers.parseEther(amount);
+      const tx = await this.contracts.zakat.registerHolding(tokenAddress, amountWei);
+      return await tx.wait();
+    } catch (error) {
+      console.error('Error registering holdings:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Pay zakat for a token
+   */
+  async payZakat(tokenAddress = null) {
+    if (!this.contracts.zakat || !this.account) {
+      throw new Error('Zakat calculator not available or not connected');
+    }
+    
+    const targetToken = tokenAddress || CONTRACT_ADDRESSES.MyHalalToken;
+    
+    try {
+      const tx = await this.contracts.zakat.payZakat(targetToken);
+      return await tx.wait();
+    } catch (error) {
+      console.error('Error paying zakat:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get user's portfolio value in USD
+   */
+  async getPortfolioValueUSD(tokens = null) {
+    if (!this.contracts.zakat || !this.account) return '0';
+    
+    const tokenList = tokens || [CONTRACT_ADDRESSES.MyHalalToken];
+    
+    try {
+      const valueWei = await this.contracts.zakat.getPortfolioValueUSD(this.account, tokenList);
+      return ethers.formatEther(valueWei);
+    } catch (error) {
+      console.error('Error getting portfolio value:', error);
+      return '0';
+    }
+  }
+
+  /**
+   * Check if user meets nisab threshold
+   */
+  async checkNisabThreshold(tokens = null) {
+    if (!this.contracts.zakat || !this.account) return false;
+    
+    const tokenList = tokens || [CONTRACT_ADDRESSES.MyHalalToken];
+    
+    try {
+      return await this.contracts.zakat.checkNisabThreshold(this.account, tokenList);
+    } catch (error) {
+      console.error('Error checking nisab threshold:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Get zakat history for a token
+   */
+  async getZakatHistory(tokenAddress = null) {
+    if (!this.contracts.zakat || !this.account) return null;
+    
+    const targetToken = tokenAddress || CONTRACT_ADDRESSES.MyHalalToken;
+    
+    try {
+      const history = await this.contracts.zakat.getZakatHistory(this.account, targetToken);
+      return {
+        amount: ethers.formatEther(history.amount),
+        lastPayment: history.lastPayment.toString(),
+        totalPaid: ethers.formatEther(history.totalPaid),
+        nextDue: history.nextDue.toString()
+      };
+    } catch (error) {
+      console.error('Error getting zakat history:', error);
+      return null;
+    }
+  }
+
+  // ===== GOVERNANCE FUNCTIONS =====
+
+  /**
+   * Get voting power for current account
+   */
+  async getVotingPower() {
+    if (!this.contracts.governance || !this.account) return '0';
+    
+    try {
+      const power = await this.contracts.governance.getVotingPower(this.account);
+      return ethers.formatEther(power);
+    } catch (error) {
+      console.error('Error getting voting power:', error);
+      return '0';
+    }
+  }
+
+  /**
+   * Create a governance proposal
+   */
+  async createProposal(title, description, proposalType, executionData = '0x') {
+    if (!this.contracts.governance || !this.account) {
+      throw new Error('Governance contract not available or not connected');
+    }
+    
+    try {
+      const tx = await this.contracts.governance.createProposal(
+        title,
+        description,
+        proposalType,
+        executionData
+      );
+      return await tx.wait();
+    } catch (error) {
+      console.error('Error creating proposal:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Cast vote on a proposal
+   */
+  async castVote(proposalId, voteType) {
+    if (!this.contracts.governance || !this.account) {
+      throw new Error('Governance contract not available or not connected');
+    }
+    
+    try {
+      const tx = await this.contracts.governance.castVote(proposalId, voteType);
+      return await tx.wait();
+    } catch (error) {
+      console.error('Error casting vote:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get proposal details
+   */
+  async getProposal(proposalId) {
+    if (!this.contracts.governance) return null;
+    
+    try {
+      const proposal = await this.contracts.governance.getProposal(proposalId);
+      return {
+        id: proposal.id.toString(),
+        proposer: proposal.proposer,
+        title: proposal.title,
+        description: proposal.description,
+        startTime: proposal.startTime.toString(),
+        endTime: proposal.endTime.toString(),
+        forVotes: ethers.formatEther(proposal.forVotes),
+        againstVotes: ethers.formatEther(proposal.againstVotes),
+        abstainVotes: ethers.formatEther(proposal.abstainVotes),
+        executed: proposal.executed,
+        cancelled: proposal.cancelled,
+        proposalType: proposal.proposalType
+      };
+    } catch (error) {
+      console.error('Error getting proposal:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Check if proposal has passed
+   */
+  async hasProposalPassed(proposalId) {
+    if (!this.contracts.governance) return false;
+    
+    try {
+      return await this.contracts.governance.hasProposalPassed(proposalId);
+    } catch (error) {
+      console.error('Error checking proposal status:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Execute a passed proposal
+   */
+  async executeProposal(proposalId) {
+    if (!this.contracts.governance || !this.account) {
+      throw new Error('Governance contract not available or not connected');
+    }
+    
+    try {
+      const tx = await this.contracts.governance.executeProposal(proposalId);
+      return await tx.wait();
+    } catch (error) {
+      console.error('Error executing proposal:', error);
+      throw error;
+    }
+  }
+
+  // ===== UTILITY FUNCTIONS =====
+
+  /**
+   * Get comprehensive user dashboard data
+   */
+  async getDashboardData() {
+    if (!this.account) return null;
+    
+    try {
+      const [
+        tokenBalance,
+        stakingInfo,
+        portfolioValue,
+        meetsNisab,
+        votingPower
+      ] = await Promise.all([
+        this.getTokenBalance(),
+        this.getStakingInfo(),
+        this.getPortfolioValueUSD(),
+        this.checkNisabThreshold(),
+        this.getVotingPower()
+      ]);
+
+      return {
+        account: this.account,
+        tokenBalance,
+        stakingInfo,
+        portfolioValue,
+        meetsNisab,
+        votingPower,
+        isConnected: this.isConnected,
+        chainId: this.chainId
+      };
+    } catch (error) {
+      console.error('Error getting dashboard data:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Format time duration in human readable format
+   */
+  formatDuration(seconds) {
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor((seconds % 86400) / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    
+    if (days > 0) return `${days}d ${hours}h`;
+    if (hours > 0) return `${hours}h ${minutes}m`;
+    return `${minutes}m`;
+  }
+
+  /**
+   * Format large numbers with appropriate suffixes
+   */
+  formatNumber(value, decimals = 2) {
+    const num = parseFloat(value);
+    if (num >= 1e9) return (num / 1e9).toFixed(decimals) + 'B';
+    if (num >= 1e6) return (num / 1e6).toFixed(decimals) + 'M';
+    if (num >= 1e3) return (num / 1e3).toFixed(decimals) + 'K';
+    return num.toFixed(decimals);
   }
 }
 

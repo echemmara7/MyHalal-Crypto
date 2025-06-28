@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,12 +8,36 @@ import { motion } from 'framer-motion';
 const MotionCard = motion(Card);
 
 const HomePage = () => {
-  const halalAssets = [
+  const [halalAssets, setHalalAssets] = useState([
     { name: 'HalalCoin (HLC)', price: '$1.25', change: '+2.5%', certified: true, icon: <CheckCircle className="h-8 w-8 text-green-500" />, description: 'A community-driven currency focused on ethical transactions.' },
     { name: 'ZakatToken (ZKT)', price: '$0.80', change: '-1.2%', certified: true, icon: <CheckCircle className="h-8 w-8 text-green-500" />, description: 'Facilitates transparent Zakat distribution via blockchain.' },
     { name: 'SukukBond Token (SKB)', price: '$98.50', change: '+0.5%', certified: true, icon: <CheckCircle className="h-8 w-8 text-green-500" />, description: 'Digital representation of Sharia-compliant bonds.' },
     { name: 'EthicalFund (ETF)', price: '$150.70', change: '+1.8%', certified: false, icon: <ShieldAlert className="h-8 w-8 text-yellow-500" />, description: 'A diversified fund, currently undergoing Halal certification review.' },
-  ];
+  ]);
+
+  // Fetch live data simulation (replace with real API call)
+  useEffect(() => {
+    async function fetchLiveData() {
+      // Simulate fetching updated prices and changes
+      // In real implementation, fetch from an API
+      const updatedAssets = halalAssets.map(asset => {
+        // Randomly adjust price and change for demo
+        const randomChange = (Math.random() * 2 - 1).toFixed(2);
+        const priceNumber = parseFloat(asset.price.replace('$', ''));
+        const newPrice = (priceNumber + parseFloat(randomChange)).toFixed(2);
+        const changePercent = ((parseFloat(randomChange) / priceNumber) * 100).toFixed(2);
+        return {
+          ...asset,
+          price: `$${newPrice}`,
+          change: (changePercent >= 0 ? '+' : '') + `${changePercent}%`,
+        };
+      });
+      setHalalAssets(updatedAssets);
+    }
+
+    const intervalId = setInterval(fetchLiveData, 10000); // Update every 10 seconds
+    return () => clearInterval(intervalId);
+  }, []);
 
   const featureVariants = {
     hidden: { opacity: 0, y: 20 },
