@@ -242,25 +242,25 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 timeline
     title 🗺️ MyHalal Platform Roadmap (2024)
 
-    section Phase 1 (Current)
+    section Phase 1 (Q1 2025)
       ✅ Core token functionality
       ✅ Zakat calculator
       ✅ Tiered staking
       ✅ Basic governance
 
-    section Phase 2 (Q2 2024)
+    section Phase 2 (Q2 2025 Current)
       🔄 Advanced governance features
       🔄 Mobile application
       🔄 Additional DeFi integrations
       🔄 Multi-language support
 
-    section Phase 3 (Q3 2024)
+    section Phase 3 (Q3 2025)
       📋 NFT marketplace
       📋 Lending protocols
       📋 Insurance products
       📋 Cross-chain expansion
 
-    section Phase 4 (Q4 2024)
+    section Phase 4 (Q4 2025)
       📋 Institutional features
       📋 Regulatory compliance
       📋 Global partnerships
