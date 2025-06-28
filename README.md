@@ -274,6 +274,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-**Built with ❤️ for the Muslim community worldwide**
+**Built with ❤️ for the ASEAN Muslim community & worldwide**
 
 *"And establish prayer and give zakat, and whatever good you put forward for yourselves - you will find it with Allah." - Quran 2:110*
