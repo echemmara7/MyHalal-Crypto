@@ -39,21 +39,26 @@ A comprehensive Islamic-compliant DeFi platform featuring halal token management
 
 ## 🏗️ Architecture
 
-```
-MyHalal Platform
-├── Core Contracts
-│   ├── MyHalalToken.sol          # Main ERC-20 token
-│   ├── HalalCompliance.sol       # Sharia compliance verification
-│   └── CoinbaseConnector.sol     # Cross-chain bridging
-├── DeFi Features
-│   ├── HalalStaking.sol          # Tiered staking system
-│   └── ZakatCalculator.sol       # Automated zakat calculation
-├── Governance
-│   └── GovernanceToken.sol       # DAO governance system
-└── Frontend
-    ├── React Application         # User interface
-    ├── Web3 Integration          # Blockchain connectivity
-    └── Responsive Design         # Mobile-friendly UI
+```mermaid
+flowchart TD
+    A["MyHalal Platform"]
+    
+    A --> B["Core Contracts"]
+    B --> B1["MyHalalToken.sol\n(Main ERC-20 token)"]
+    B --> B2["HalalCompliance.sol\n(Sharia compliance verification)"]
+    B --> B3["CoinbaseConnector.sol\n(Cross-chain bridging)"]
+
+    A --> C["DeFi Features"]
+    C --> C1["HalalStaking.sol\n(Tiered staking system)"]
+    C --> C2["ZakatCalculator.sol\n(Automated zakat calculation)"]
+
+    A --> D["Governance"]
+    D --> D1["GovernanceToken.sol\n(DAO governance system)"]
+
+    A --> E["Frontend"]
+    E --> E1["React Application\n(User interface)"]
+    E --> E2["Web3 Integration\n(Blockchain connectivity)"]
+    E --> E3["Responsive Design\n(Mobile-friendly UI)"]
 ```
 
 ## 🚀 Getting Started
