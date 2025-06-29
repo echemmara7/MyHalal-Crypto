@@ -284,13 +284,14 @@ timeline
 
 ---
 
-**Built with ❤️ for the ASEAN Muslim community & worldwide**
-| Surah             | Focus                      | Verse                                       | Message                                            |
-| ----------------- | -------------------------- | ------------------------------------------- | -------------------------------------------------- |
-| Al-Baqarah 2:110  | Ritual + deeds             | “Establish prayer… give zakat…”             | Whatever good you do, you’ll find it with Allah    |
-| Ar-Rahman 55:60   | Moral + divine reciprocity | “Is the reward for good anything but good?” | Good is always met with good                       |
-| Al-Insaan 76:9–11 | Sincerity + reward         | “We feed you for Allah’s face…”             | True good is selfless and will be honored by Allah |
+<<<<<<< Updated upstream
+**Built with ❤️ for the Malaysian Muslim community & worldwide**
+
+*"And establish prayer and give zakat, and whatever good you put forward for yourselves - you will find it with Allah." - Quran 2:110*
 
 
+=======
+**Built with ❤️ for the Malaysian Muslim community & worldwide**
+>>>>>>> Stashed changes
 
 *"And establish prayer and give zakat, and whatever good you put forward for yourselves - you will find it with Allah." - Quran 2:110*
