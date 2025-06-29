@@ -1,0 +1,6 @@
+messages:
+  - role: system
+    content: ''
+  - role: user
+    content: "# Prompt: Implement Feature or Debug Code\n\n## \U0001F9E0 Task\nYou are an expert-level AI coding assistant. Your task is to [insert specific task — e.g., implement, refactor, optimize, or debug].\n\n## \U0001F4A1 Context\n- Language: JavaScript (Next.js), Python, etc.\n- Framework: [e.g., Next.js 14, Express, React, etc.]\n- Repo path: `/app/layout.js`\n- Related files: [List relevant modules or APIs]\n\n## \U0001F50D Instructions\n1. Provide **working, production-quality code**\n2. Add **minimal but clear comments**\n3. Maintain consistency with current code style\n4. Only output **code blocks**, no extra explanations unless asked\n\n## \U0001F9EA Example Input (optional)\n```js\n// Current layout.js\nexport default function RootLayout({ children }) {\n  return (\n    <html lang=\"en\">\n      <head>\n        <title>Next.js App</title>\n      </head>\n      <body>{children}</body>\n    </html>\n  );\n}\n"
+model: deepseek/deepseek-r1
