@@ -13,7 +13,8 @@
     "interact": "hardhat run scripts/interact.js",
     "verify": "hardhat verify",
     "build": "cd MyHalalToken && npm run build",
-    "dev": "cd MyHalalToken && npm run dev"
+    "dev": "cd MyHalalToken && npm run dev",
+    "vercel-build": "cd MyHalalToken && npm install && npm run build"
   },
   "keywords": [
     "blockchain",
