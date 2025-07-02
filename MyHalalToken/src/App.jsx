@@ -63,18 +63,21 @@ function AppContent() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignUpPage />} />
             
-            <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+            <Route path="/dashboard" element={<ModernDashboardPage />} />
             <Route path="/modern-dashboard" element={<ModernDashboardPage />} />
             <Route path="/dashboard-demo" element={<ModernDashboardPage />} />
-            <Route path="/portfolio" element={<ProtectedRoute><PortfolioPage /></ProtectedRoute>} />
-            <Route path="/trade" element={<ProtectedRoute><TradePage /></ProtectedRoute>} />
+            <Route path="/portfolio" element={<ModernDashboardPage />} />
+            <Route path="/trade" element={<ModernDashboardPage />} />
             
-            <Route path="/halal-assets" element={<HalalAssetsPage />} />
-            <Route path="/staking" element={<StakingPage />} />
-            <Route path="/nft-marketplace" element={<NftMarketplacePage />} />
-            <Route path="/compliance-dashboard" element={<ComplianceDashboardPage />} />
-            <Route path="/education" element={<EducationalHubPage />} />
-            <Route path="/partnerships" element={<PartnershipsPage />} />
+            <Route path="/halal-assets" element={<ModernDashboardPage />} />
+            <Route path="/staking" element={<ModernDashboardPage />} />
+            <Route path="/nft-marketplace" element={<ModernDashboardPage />} />
+            <Route path="/compliance-dashboard" element={<ModernDashboardPage />} />
+            <Route path="/education" element={<ModernDashboardPage />} />
+            <Route path="/partnerships" element={<ModernDashboardPage />} />
+            <Route path="/fatwa" element={<ModernDashboardPage />} />
+            <Route path="/zakat" element={<ModernDashboardPage />} />
+            <Route path="/settings" element={<ModernDashboardPage />} />
             
             <Route path="/company/about-us" element={<AboutUsPage />} />
             <Route path="/company/careers" element={<CareersPage />} />

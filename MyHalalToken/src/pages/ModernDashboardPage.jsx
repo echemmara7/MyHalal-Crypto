@@ -107,35 +107,35 @@ const ModernDashboardPage = () => {
         <aside className="hidden md:block w-64 bg-[var(--card-bg)] border-r border-[var(--border-color)] p-4 transition-colors duration-200">
           <nav className="space-y-1">
             <button 
-              onClick={() => navigate('/modern-dashboard')} 
+              onClick={() => navigate('/dashboard')} 
               className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg bg-[#e6f7ef] text-[#00a651] dark:bg-[#004d25] dark:text-white"
             >
               <Home size={20} />
               <span className="font-medium">Dashboard</span>
             </button>
             <button 
-              onClick={() => navigate('/modern-dashboard')} 
+              onClick={() => navigate('/trade')} 
               className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
             >
               <BarChart2 size={20} />
               <span className="font-medium">Market</span>
             </button>
             <button 
-              onClick={() => navigate('/modern-dashboard')} 
+              onClick={() => navigate('/fatwa')} 
               className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
             >
               <Book size={20} />
               <span className="font-medium">Fatwa Centre</span>
             </button>
             <button 
-              onClick={() => navigate('/modern-dashboard')} 
+              onClick={() => navigate('/zakat')} 
               className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
             >
               <Calculator size={20} />
               <span className="font-medium">Zakat Calculator</span>
             </button>
             <button 
-              onClick={() => navigate('/modern-dashboard')} 
+              onClick={() => navigate('/settings')} 
               className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
             >
               <Settings size={20} />
@@ -171,7 +171,7 @@ const ModernDashboardPage = () => {
               <nav className="space-y-1">
                 <button 
                   onClick={() => {
-                    navigate('/modern-dashboard');
+                    navigate('/dashboard');
                     setMobileMenuOpen(false);
                   }} 
                   className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg bg-[#e6f7ef] text-[#00a651] dark:bg-[#004d25] dark:text-white"
@@ -181,7 +181,7 @@ const ModernDashboardPage = () => {
                 </button>
                 <button 
                   onClick={() => {
-                    navigate('/modern-dashboard');
+                    navigate('/trade');
                     setMobileMenuOpen(false);
                   }} 
                   className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
@@ -191,7 +191,7 @@ const ModernDashboardPage = () => {
                 </button>
                 <button 
                   onClick={() => {
-                    navigate('/modern-dashboard');
+                    navigate('/fatwa');
                     setMobileMenuOpen(false);
                   }} 
                   className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
@@ -201,7 +201,7 @@ const ModernDashboardPage = () => {
                 </button>
                 <button 
                   onClick={() => {
-                    navigate('/modern-dashboard');
+                    navigate('/zakat');
                     setMobileMenuOpen(false);
                   }} 
                   className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
@@ -211,7 +211,7 @@ const ModernDashboardPage = () => {
                 </button>
                 <button 
                   onClick={() => {
-                    navigate('/modern-dashboard');
+                    navigate('/settings');
                     setMobileMenuOpen(false);
                   }} 
                   className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
@@ -274,7 +274,7 @@ const ModernDashboardPage = () => {
 
           {/* Halal Check Section */}
           <section className="mb-6">
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 relative overflow-hidden">
+            <div className="bg-[var(--card-bg)] rounded-xl p-6 shadow-sm border border-[var(--border-color)] relative overflow-hidden transition-colors duration-200">
               <div className="flex flex-col md:flex-row md:items-center justify-between relative z-10">
                 <div className="mb-4 md:mb-0">
                   <h2 className="text-xl font-semibold text-gray-800 mb-2">Is your crypto halal?</h2>
@@ -306,7 +306,7 @@ const ModernDashboardPage = () => {
               </button>
             </div>
             
-            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <div className="bg-[var(--card-bg)] rounded-xl p-4 shadow-sm border border-[var(--border-color)] transition-colors duration-200">
               <div className="space-y-4">
                 <div className="p-3 border-b border-gray-100">
                   <h3 className="font-medium mb-1">Bitcoin as an Investment</h3>

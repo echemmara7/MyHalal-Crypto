@@ -2,7 +2,7 @@ import React from 'react';
 
 const NewsTicker = ({ items }) => {
   return (
-    <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+    <div className="bg-[var(--card-bg)] rounded-xl p-4 shadow-sm border border-[var(--border-color)] transition-colors duration-200">
       <div className="flex items-center mb-2">
         <h2 className="text-sm font-semibold text-gray-500">LATEST NEWS</h2>
       </div>
