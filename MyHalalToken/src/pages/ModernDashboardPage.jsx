@@ -24,7 +24,9 @@ import {
   Bell,
   Search,
   Menu,
-  X
+  X,
+  Check,
+  AlertTriangle
 } from 'lucide-react';
 
 const ModernDashboardPage = () => {

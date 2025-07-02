@@ -11,6 +11,8 @@ import ModernDashboardPage from '@/pages/ModernDashboardPage';
 import PortfolioPage from '@/pages/PortfolioPage';
 import TradePage from '@/pages/TradePage';
 import TradeDetailPage from '@/pages/TradeDetailPage';
+import FatwaDetailPage from '@/pages/FatwaDetailPage';
+import ZakatCalculatorPage from '@/pages/ZakatCalculatorPage';
 import HalalAssetsPage from '@/pages/HalalAssetsPage';
 import StakingPage from '@/pages/StakingPage';
 import NftMarketplacePage from '@/pages/NftMarketplacePage';
@@ -78,7 +80,8 @@ function AppContent() {
             <Route path="/education" element={<ModernDashboardPage />} />
             <Route path="/partnerships" element={<ModernDashboardPage />} />
             <Route path="/fatwa" element={<ModernDashboardPage />} />
-            <Route path="/zakat" element={<ModernDashboardPage />} />
+            <Route path="/fatwa/:slug" element={<FatwaDetailPage />} />
+            <Route path="/zakat" element={<ZakatCalculatorPage />} />
             <Route path="/settings" element={<ModernDashboardPage />} />
             
             <Route path="/company/about-us" element={<AboutUsPage />} />

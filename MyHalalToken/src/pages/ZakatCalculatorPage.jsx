@@ -1,530 +1,389 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { 
-  Calculator, 
-  DollarSign, 
-  Calendar, 
-  CheckCircle, 
-  AlertTriangle,
-  TrendingUp,
-  Coins,
-  Heart,
-  Info
-} from 'lucide-react';
-import { useToast } from '@/components/ui/use-toast';
-import web3Service from '@/services/web3Service';
-
-const MotionCard = motion(Card);
+import { useNavigate } from 'react-router-dom';
+import { Calculator, Info, ArrowRight, Download, Share2 } from 'lucide-react';
+import ProtectedSection from '../components/auth/ProtectedSection';
+import UserContent from '../components/auth/UserContent';
 
 const ZakatCalculatorPage = () => {
-  const [portfolioValue, setPortfolioValue] = useState('0');
-  const [zakatDue, setZakatDue] = useState('0');
-  const [isEligible, setIsEligible] = useState(false);
-  const [meetsNisab, setMeetsNisab] = useState(false);
-  const [zakatHistory, setZakatHistory] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [connected, setConnected] = useState(false);
-  const [manualAmount, setManualAmount] = useState('');
-  const { toast } = useToast();
-
-  // Zakat constants
-  const ZAKAT_RATE = 2.5; // 2.5%
-  const NISAB_THRESHOLD_USD = 5000; // Approximately 85 grams of gold
-  const LUNAR_YEAR_DAYS = 354;
-
-  useEffect(() => {
-    checkConnection();
-    if (web3Service.isConnected) {
-      loadZakatData();
-    }
-  }, []);
-
-  const checkConnection = async () => {
-    setConnected(web3Service.isConnected);
-    if (web3Service.isConnected) {
-      loadZakatData();
-    }
+  const navigate = useNavigate();
+  const [assets, setAssets] = useState({
+    cash: '',
+    gold: '',
+    silver: '',
+    stocks: '',
+    crypto: '',
+    realEstate: '',
+    business: '',
+    other: ''
+  });
+  
+  const [liabilities, setLiabilities] = useState({
+    debts: '',
+    expenses: '',
+    other: ''
+  });
+  
+  const [nisab, setNisab] = useState({
+    gold: 4500, // USD value of 87.48g of gold
+    silver: 500 // USD value of 612.36g of silver
+  });
+  
+  const [results, setResults] = useState(null);
+  const [showResults, setShowResults] = useState(false);
+  
+  const handleAssetChange = (field, value) => {
+    setAssets(prev => ({
+      ...prev,
+      [field]: value
+    }));
   };
-
-  const loadZakatData = async () => {
-    setLoading(true);
-    try {
-      const [portfolio, nisab, history, calculation] = await Promise.all([
-        web3Service.getPortfolioValueUSD(),
-        web3Service.checkNisabThreshold(),
-        web3Service.getZakatHistory(),
-        web3Service.calculateZakat()
-      ]);
-
-      setPortfolioValue(portfolio);
-      setMeetsNisab(nisab);
-      setZakatHistory(history);
-      setZakatDue(calculation.zakatDue);
-      setIsEligible(calculation.isEligible);
-    } catch (error) {
-      console.error('Error loading zakat data:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load zakat data. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
+  
+  const handleLiabilityChange = (field, value) => {
+    setLiabilities(prev => ({
+      ...prev,
+      [field]: value
+    }));
   };
-
-  const calculateManualZakat = () => {
-    const amount = parseFloat(manualAmount);
-    if (amount >= NISAB_THRESHOLD_USD) {
-      const zakat = (amount * ZAKAT_RATE) / 100;
-      return {
-        zakatDue: zakat.toFixed(2),
-        isEligible: true
-      };
-    }
-    return {
-      zakatDue: '0',
-      isEligible: false
-    };
+  
+  const calculateZakat = () => {
+    // Convert all values to numbers
+    const assetValues = Object.entries(assets).map(([key, value]) => 
+      parseFloat(value) || 0
+    );
+    
+    const liabilityValues = Object.entries(liabilities).map(([key, value]) => 
+      parseFloat(value) || 0
+    );
+    
+    const totalAssets = assetValues.reduce((sum, value) => sum + value, 0);
+    const totalLiabilities = liabilityValues.reduce((sum, value) => sum + value, 0);
+    const netWorth = totalAssets - totalLiabilities;
+    
+    // Check if net worth exceeds nisab threshold
+    const exceedsNisab = netWorth > Math.min(nisab.gold, nisab.silver);
+    const zakatPayable = exceedsNisab ? netWorth * 0.025 : 0;
+    
+    setResults({
+      totalAssets,
+      totalLiabilities,
+      netWorth,
+      exceedsNisab,
+      zakatPayable,
+      calculationDate: new Date().toISOString()
+    });
+    
+    setShowResults(true);
   };
-
-  const handlePayZakat = async () => {
-    if (!connected) {
-      toast({
-        title: "Not Connected",
-        description: "Please connect your wallet first.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setLoading(true);
-    try {
-      await web3Service.payZakat();
-      toast({
-        title: "Zakat Paid Successfully! 🎉",
-        description: `You have fulfilled your zakat obligation of ${zakatDue} tokens.`,
-        action: <CheckCircle className="text-green-500" />,
-      });
-      loadZakatData(); // Refresh data
-    } catch (error) {
-      console.error('Error paying zakat:', error);
-      toast({
-        title: "Payment Failed",
-        description: error.message || "Failed to pay zakat. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
+  
+  const resetCalculator = () => {
+    setAssets({
+      cash: '',
+      gold: '',
+      silver: '',
+      stocks: '',
+      crypto: '',
+      realEstate: '',
+      business: '',
+      other: ''
+    });
+    
+    setLiabilities({
+      debts: '',
+      expenses: '',
+      other: ''
+    });
+    
+    setResults(null);
+    setShowResults(false);
   };
-
-  const handleRegisterHoldings = async () => {
-    if (!connected) {
-      toast({
-        title: "Not Connected",
-        description: "Please connect your wallet first.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const balance = await web3Service.getTokenBalance();
-      await web3Service.registerHoldings(
-        process.env.REACT_APP_TOKEN_ADDRESS,
-        balance
-      );
-      toast({
-        title: "Holdings Registered",
-        description: "Your token holdings have been registered for zakat calculation.",
-      });
-      loadZakatData();
-    } catch (error) {
-      console.error('Error registering holdings:', error);
-      toast({
-        title: "Registration Failed",
-        description: error.message || "Failed to register holdings.",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const formatDate = (timestamp) => {
-    if (!timestamp || timestamp === '0') return 'Never';
-    return new Date(parseInt(timestamp) * 1000).toLocaleDateString();
-  };
-
-  const getDaysUntilNextZakat = () => {
-    if (!zakatHistory || !zakatHistory.nextDue || zakatHistory.nextDue === '0') return 0;
-    const nextDue = parseInt(zakatHistory.nextDue) * 1000;
-    const now = Date.now();
-    const diffMs = nextDue - now;
-    return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
-  };
-
-  const manualCalculation = calculateManualZakat();
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -20 }}
-      transition={{ duration: 0.3 }}
-      className="container mx-auto px-4 py-8 space-y-8"
-    >
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1, duration: 0.5 }}
-        className="text-center space-y-4"
-      >
-        <h1 className="text-4xl font-bold text-primary flex items-center justify-center gap-3">
-          <Calculator className="h-10 w-10" />
-          Zakat Calculator
-        </h1>
-        <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-          Calculate and pay your zakat obligations in accordance with Islamic principles. 
-          Zakat is one of the Five Pillars of Islam and a fundamental act of worship.
-        </p>
-      </motion.div>
-
-      {/* Zakat Information Banner */}
-      <MotionCard
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.2, duration: 0.5 }}
-        className="glassmorphic border-primary/20"
-      >
-        <CardContent className="p-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-            <div className="space-y-2">
-              <div className="flex items-center justify-center">
-                <Heart className="h-8 w-8 text-red-500 mr-2" />
-                <span className="text-2xl font-bold text-primary">2.5%</span>
-              </div>
-              <p className="text-sm text-muted-foreground">Zakat Rate</p>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-center">
-                <DollarSign className="h-8 w-8 text-green-500 mr-2" />
-                <span className="text-2xl font-bold text-primary">${NISAB_THRESHOLD_USD.toLocaleString()}</span>
-              </div>
-              <p className="text-sm text-muted-foreground">Nisab Threshold (USD)</p>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-center">
-                <Calendar className="h-8 w-8 text-blue-500 mr-2" />
-                <span className="text-2xl font-bold text-primary">{LUNAR_YEAR_DAYS}</span>
-              </div>
-              <p className="text-sm text-muted-foreground">Days (Lunar Year)</p>
-            </div>
-          </div>
-        </CardContent>
-      </MotionCard>
-
-      <Tabs defaultValue="auto" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="auto">Automatic Calculation</TabsTrigger>
-          <TabsTrigger value="manual">Manual Calculation</TabsTrigger>
-        </TabsList>
-
-        {/* Automatic Calculation Tab */}
-        <TabsContent value="auto" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Portfolio Overview */}
-            <MotionCard
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.3, duration: 0.5 }}
-              className="glassmorphic"
-            >
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <TrendingUp className="h-5 w-5" />
-                  Portfolio Overview
-                </CardTitle>
-                <CardDescription>
-                  Your current crypto holdings and zakat eligibility
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Total Portfolio Value</span>
-                    <span className="text-2xl font-bold text-primary">
-                      ${web3Service.formatNumber(portfolioValue)}
-                    </span>
-                  </div>
-                  <Progress 
-                    value={Math.min((parseFloat(portfolioValue) / NISAB_THRESHOLD_USD) * 100, 100)} 
-                    className="h-2"
-                  />
-                  <div className="flex justify-between text-xs text-muted-foreground">
-                    <span>$0</span>
-                    <span>Nisab: ${NISAB_THRESHOLD_USD.toLocaleString()}</span>
+    <div className="container mx-auto px-4 py-8">
+      <div className="mb-8">
+        <h1 className="text-2xl md:text-3xl font-bold mb-2">Zakat Calculator</h1>
+        <p className="text-gray-600">Calculate your Zakat on crypto and traditional assets according to Islamic principles</p>
+      </div>
+      
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* Left column - Calculator */}
+        <div className="w-full lg:w-2/3">
+          <div className="bg-[var(--card-bg)] rounded-xl p-6 shadow-sm border border-[var(--border-color)] mb-6">
+            <h2 className="text-xl font-semibold mb-6 flex items-center">
+              <Calculator className="mr-2" size={24} />
+              Zakat Calculator
+            </h2>
+            
+            {!showResults ? (
+              <div>
+                <div className="mb-8">
+                  <h3 className="text-lg font-medium mb-4">Assets</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Cash (USD)</label>
+                      <input
+                        type="number"
+                        value={assets.cash}
+                        onChange={(e) => handleAssetChange('cash', e.target.value)}
+                        placeholder="0.00"
+                        className="w-full p-3 border border-[var(--border-color)] rounded-md"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Gold (USD)</label>
+                      <input
+                        type="number"
+                        value={assets.gold}
+                        onChange={(e) => handleAssetChange('gold', e.target.value)}
+                        placeholder="0.00"
+                        className="w-full p-3 border border-[var(--border-color)] rounded-md"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Silver (USD)</label>
+                      <input
+                        type="number"
+                        value={assets.silver}
+                        onChange={(e) => handleAssetChange('silver', e.target.value)}
+                        placeholder="0.00"
+                        className="w-full p-3 border border-[var(--border-color)] rounded-md"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Stocks & Investments (USD)</label>
+                      <input
+                        type="number"
+                        value={assets.stocks}
+                        onChange={(e) => handleAssetChange('stocks', e.target.value)}
+                        placeholder="0.00"
+                        className="w-full p-3 border border-[var(--border-color)] rounded-md"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Cryptocurrencies (USD)</label>
+                      <input
+                        type="number"
+                        value={assets.crypto}
+                        onChange={(e) => handleAssetChange('crypto', e.target.value)}
+                        placeholder="0.00"
+                        className="w-full p-3 border border-[var(--border-color)] rounded-md"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Business Assets (USD)</label>
+                      <input
+                        type="number"
+                        value={assets.business}
+                        onChange={(e) => handleAssetChange('business', e.target.value)}
+                        placeholder="0.00"
+                        className="w-full p-3 border border-[var(--border-color)] rounded-md"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Real Estate for Trade (USD)</label>
+                      <input
+                        type="number"
+                        value={assets.realEstate}
+                        onChange={(e) => handleAssetChange('realEstate', e.target.value)}
+                        placeholder="0.00"
+                        className="w-full p-3 border border-[var(--border-color)] rounded-md"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Other Assets (USD)</label>
+                      <input
+                        type="number"
+                        value={assets.other}
+                        onChange={(e) => handleAssetChange('other', e.target.value)}
+                        placeholder="0.00"
+                        className="w-full p-3 border border-[var(--border-color)] rounded-md"
+                      />
+                    </div>
                   </div>
                 </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="text-center p-3 bg-muted/50 rounded-lg">
-                    <div className="flex items-center justify-center mb-1">
-                      {meetsNisab ? (
-                        <CheckCircle className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <AlertTriangle className="h-5 w-5 text-yellow-500" />
-                      )}
+                
+                <div className="mb-8">
+                  <h3 className="text-lg font-medium mb-4">Liabilities</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Debts (USD)</label>
+                      <input
+                        type="number"
+                        value={liabilities.debts}
+                        onChange={(e) => handleLiabilityChange('debts', e.target.value)}
+                        placeholder="0.00"
+                        className="w-full p-3 border border-[var(--border-color)] rounded-md"
+                      />
                     </div>
-                    <p className="text-xs text-muted-foreground">Nisab Status</p>
-                    <p className="font-semibold">
-                      {meetsNisab ? 'Eligible' : 'Not Eligible'}
-                    </p>
-                  </div>
-                  <div className="text-center p-3 bg-muted/50 rounded-lg">
-                    <div className="flex items-center justify-center mb-1">
-                      <Coins className="h-5 w-5 text-primary" />
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Immediate Expenses (USD)</label>
+                      <input
+                        type="number"
+                        value={liabilities.expenses}
+                        onChange={(e) => handleLiabilityChange('expenses', e.target.value)}
+                        placeholder="0.00"
+                        className="w-full p-3 border border-[var(--border-color)] rounded-md"
+                      />
                     </div>
-                    <p className="text-xs text-muted-foreground">Zakat Due</p>
-                    <p className="font-semibold">{web3Service.formatNumber(zakatDue)} MHT</p>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Other Liabilities (USD)</label>
+                      <input
+                        type="number"
+                        value={liabilities.other}
+                        onChange={(e) => handleLiabilityChange('other', e.target.value)}
+                        placeholder="0.00"
+                        className="w-full p-3 border border-[var(--border-color)] rounded-md"
+                      />
+                    </div>
                   </div>
                 </div>
-
-                {!connected && (
-                  <Alert>
-                    <Info className="h-4 w-4" />
-                    <AlertDescription>
-                      Connect your wallet to view your actual portfolio and calculate zakat automatically.
-                    </AlertDescription>
-                  </Alert>
-                )}
-              </CardContent>
-            </MotionCard>
-
-            {/* Zakat Payment */}
-            <MotionCard
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.4, duration: 0.5 }}
-              className="glassmorphic"
-            >
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Heart className="h-5 w-5 text-red-500" />
-                  Zakat Payment
-                </CardTitle>
-                <CardDescription>
-                  Fulfill your zakat obligation
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {isEligible && parseFloat(zakatDue) > 0 ? (
-                  <div className="space-y-4">
-                    <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-                      <div className="flex items-center gap-2 mb-2">
-                        <CheckCircle className="h-5 w-5 text-green-500" />
-                        <span className="font-semibold text-green-700 dark:text-green-300">
-                          Zakat Due
-                        </span>
+                
+                <div className="flex justify-center">
+                  <button
+                    onClick={calculateZakat}
+                    className="px-6 py-3 bg-[#00a651] text-white rounded-md hover:bg-[#008a44] transition-colors"
+                  >
+                    Calculate Zakat
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="mb-6">
+                  <h3 className="text-lg font-medium mb-4">Zakat Calculation Results</h3>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div className="p-4 border border-[var(--border-color)] rounded-lg">
+                      <div className="text-sm text-gray-500 mb-1">Total Assets</div>
+                      <div className="text-2xl font-bold">${results.totalAssets.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                    </div>
+                    <div className="p-4 border border-[var(--border-color)] rounded-lg">
+                      <div className="text-sm text-gray-500 mb-1">Total Liabilities</div>
+                      <div className="text-2xl font-bold">${results.totalLiabilities.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                    </div>
+                    <div className="p-4 border border-[var(--border-color)] rounded-lg">
+                      <div className="text-sm text-gray-500 mb-1">Net Worth</div>
+                      <div className="text-2xl font-bold">${results.netWorth.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                    </div>
+                    <div className="p-4 border border-[var(--border-color)] rounded-lg">
+                      <div className="text-sm text-gray-500 mb-1">Nisab Threshold</div>
+                      <div className="text-2xl font-bold">${Math.min(nisab.gold, nisab.silver).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                    </div>
+                  </div>
+                  
+                  <div className="p-6 bg-[#e6f7ef] rounded-lg mb-6">
+                    <h4 className="text-xl font-bold text-[#00a651] mb-2">Zakat Payable</h4>
+                    <div className="text-3xl font-bold">${results.zakatPayable.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                    {!results.exceedsNisab && (
+                      <div className="mt-2 text-sm">
+                        <span className="font-medium">Note:</span> Your net worth does not exceed the nisab threshold. Zakat is not obligatory.
                       </div>
-                      <p className="text-2xl font-bold text-green-700 dark:text-green-300">
-                        {zakatDue} MHT
-                      </p>
-                      <p className="text-sm text-green-600 dark:text-green-400 mt-1">
-                        ≈ ${(parseFloat(zakatDue) * 1.25).toFixed(2)} USD
-                      </p>
-                    </div>
-
-                    <Button 
-                      onClick={handlePayZakat}
-                      disabled={loading || !connected}
-                      className="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
-                      size="lg"
+                    )}
+                  </div>
+                  
+                  <div className="flex flex-wrap gap-3 justify-center">
+                    <button
+                      onClick={resetCalculator}
+                      className="px-4 py-2 border border-[var(--border-color)] rounded-md"
                     >
-                      {loading ? 'Processing...' : 'Pay Zakat'}
-                    </Button>
+                      Recalculate
+                    </button>
+                    <button
+                      className="px-4 py-2 flex items-center bg-[#00a651] text-white rounded-md hover:bg-[#008a44] transition-colors"
+                    >
+                      <Download size={16} className="mr-2" /> Save Results
+                    </button>
+                    <button
+                      className="px-4 py-2 flex items-center bg-[#d4af37] text-white rounded-md hover:bg-[#b8860b] transition-colors"
+                    >
+                      <Share2 size={16} className="mr-2" /> Share Results
+                    </button>
                   </div>
-                ) : (
-                  <div className="text-center space-y-4">
-                    <div className="p-4 bg-muted/50 rounded-lg">
-                      <AlertTriangle className="h-8 w-8 text-yellow-500 mx-auto mb-2" />
-                      <p className="font-semibold">No Zakat Due</p>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        {!meetsNisab 
-                          ? 'Your holdings are below the nisab threshold'
-                          : 'You have already paid zakat for this period'
-                        }
-                      </p>
-                    </div>
-                    
-                    {connected && (
-                      <Button 
-                        onClick={handleRegisterHoldings}
-                        disabled={loading}
-                        variant="outline"
-                        className="w-full"
-                      >
-                        {loading ? 'Registering...' : 'Register Holdings'}
-                      </Button>
-                    )}
-                  </div>
-                )}
-
-                {zakatHistory && (
-                  <div className="space-y-3 pt-4 border-t">
-                    <h4 className="font-semibold">Zakat History</h4>
-                    <div className="grid grid-cols-2 gap-3 text-sm">
-                      <div>
-                        <p className="text-muted-foreground">Last Payment</p>
-                        <p className="font-medium">{formatDate(zakatHistory.lastPayment)}</p>
-                      </div>
-                      <div>
-                        <p className="text-muted-foreground">Total Paid</p>
-                        <p className="font-medium">{zakatHistory.totalPaid} MHT</p>
-                      </div>
-                      <div>
-                        <p className="text-muted-foreground">Next Due</p>
-                        <p className="font-medium">{formatDate(zakatHistory.nextDue)}</p>
-                      </div>
-                      <div>
-                        <p className="text-muted-foreground">Days Until Due</p>
-                        <p className="font-medium">{getDaysUntilNextZakat()} days</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </MotionCard>
-          </div>
-        </TabsContent>
-
-        {/* Manual Calculation Tab */}
-        <TabsContent value="manual" className="space-y-6">
-          <MotionCard
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.5 }}
-            className="glassmorphic max-w-2xl mx-auto"
-          >
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Calculator className="h-5 w-5" />
-                Manual Zakat Calculator
-              </CardTitle>
-              <CardDescription>
-                Calculate zakat for any amount manually
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="manual-amount">Total Wealth (USD)</Label>
-                <Input
-                  id="manual-amount"
-                  type="number"
-                  placeholder="Enter your total wealth in USD"
-                  value={manualAmount}
-                  onChange={(e) => setManualAmount(e.target.value)}
-                  className="text-lg"
-                />
-              </div>
-
-              {manualAmount && (
-                <div className="space-y-4">
-                  <div className="p-4 bg-muted/50 rounded-lg space-y-3">
-                    <div className="flex justify-between">
-                      <span>Total Wealth:</span>
-                      <span className="font-semibold">${parseFloat(manualAmount).toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Nisab Threshold:</span>
-                      <span className="font-semibold">${NISAB_THRESHOLD_USD.toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>Eligible for Zakat:</span>
-                      <Badge variant={manualCalculation.isEligible ? "default" : "secondary"}>
-                        {manualCalculation.isEligible ? "Yes" : "No"}
-                      </Badge>
-                    </div>
-                    {manualCalculation.isEligible && (
-                      <div className="flex justify-between text-lg font-bold text-primary">
-                        <span>Zakat Due (2.5%):</span>
-                        <span>${manualCalculation.zakatDue}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {!manualCalculation.isEligible && (
-                    <Alert>
-                      <Info className="h-4 w-4" />
-                      <AlertDescription>
-                        Your wealth is below the nisab threshold. Zakat is not obligatory, but voluntary charity (sadaqah) is always encouraged.
-                      </AlertDescription>
-                    </Alert>
-                  )}
                 </div>
-              )}
-            </CardContent>
-          </MotionCard>
-        </TabsContent>
-      </Tabs>
-
-      {/* Educational Information */}
-      <MotionCard
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5, duration: 0.5 }}
-        className="glassmorphic"
-      >
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Info className="h-5 w-5" />
-            About Zakat
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="prose dark:prose-invert max-w-none">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <h4 className="font-semibold mb-2">What is Zakat?</h4>
-              <p className="text-sm text-muted-foreground">
-                Zakat is one of the Five Pillars of Islam and represents a mandatory charitable contribution. 
-                It purifies wealth and helps redistribute resources to those in need.
-              </p>
+              </div>
+            )}
+          </div>
+        </div>
+        
+        {/* Right column - Info */}
+        <div className="w-full lg:w-1/3">
+          <div className="bg-[var(--card-bg)] rounded-xl p-6 shadow-sm border border-[var(--border-color)] sticky top-20">
+            <h2 className="text-xl font-semibold mb-4">About Zakat</h2>
+            
+            <div className="space-y-4 mb-6">
+              <div className="flex items-start">
+                <div className="bg-[#e6f7ef] p-2 rounded-full mr-3 shrink-0">
+                  <Info size={16} className="text-[#00a651]" />
+                </div>
+                <div>
+                  <h3 className="font-medium">What is Zakat?</h3>
+                  <p className="text-sm text-gray-600">Zakat is one of the five pillars of Islam. It's a form of obligatory charity that serves to purify wealth.</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start">
+                <div className="bg-[#e6f7ef] p-2 rounded-full mr-3 shrink-0">
+                  <Info size={16} className="text-[#00a651]" />
+                </div>
+                <div>
+                  <h3 className="font-medium">Who must pay Zakat?</h3>
+                  <p className="text-sm text-gray-600">Muslims whose wealth exceeds the nisab threshold and has been in their possession for one lunar year.</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start">
+                <div className="bg-[#e6f7ef] p-2 rounded-full mr-3 shrink-0">
+                  <Info size={16} className="text-[#00a651]" />
+                </div>
+                <div>
+                  <h3 className="font-medium">Zakat on Cryptocurrencies</h3>
+                  <p className="text-sm text-gray-600">Cryptocurrencies are considered zakatable assets if held for investment. The rate is 2.5% of their value.</p>
+                </div>
+              </div>
             </div>
-            <div>
-              <h4 className="font-semibold mb-2">Nisab Threshold</h4>
-              <p className="text-sm text-muted-foreground">
-                The nisab is the minimum amount of wealth a Muslim must have before being obligated to pay zakat. 
-                It's equivalent to 85 grams of gold or approximately $5,000 USD.
+            
+            <ProtectedSection
+              fallback={
+                <div className="text-center p-4 border border-dashed border-[var(--border-color)] rounded-lg mb-4">
+                  <h3 className="font-medium mb-2">Save Your Calculations</h3>
+                  <p className="text-sm text-gray-500 mb-3">Sign in to save your Zakat calculations and get reminders</p>
+                  <div className="flex justify-center gap-2">
+                    <button 
+                      onClick={() => navigate('/login')}
+                      className="px-4 py-2 bg-[#00a651] text-white rounded-md hover:bg-[#008a44] transition-colors"
+                    >
+                      Sign In
+                    </button>
+                  </div>
+                </div>
+              }
+            >
+              <div className="border border-[var(--border-color)] rounded-lg p-4 mb-4">
+                <h3 className="font-medium mb-2">Your Zakat History</h3>
+                <p className="text-sm text-gray-600 mb-3">Track your Zakat payments over time</p>
+                <button 
+                  className="w-full py-2 bg-[#00a651] text-white rounded-md hover:bg-[#008a44] transition-colors flex items-center justify-center"
+                >
+                  View History <ArrowRight size={16} className="ml-2" />
+                </button>
+              </div>
+            </ProtectedSection>
+            
+            <div className="p-4 bg-[var(--bg-color)] rounded-lg">
+              <h3 className="font-medium mb-2">Need Help?</h3>
+              <p className="text-sm text-gray-600 mb-3">
+                For questions about Zakat calculation, consult with our Shariah advisors.
               </p>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-2">Calculation Period</h4>
-              <p className="text-sm text-muted-foreground">
-                Zakat is calculated annually based on the Islamic lunar calendar (354 days). 
-                You must hold wealth above the nisab for a full lunar year.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-2">Rate & Distribution</h4>
-              <p className="text-sm text-muted-foreground">
-                The standard zakat rate is 2.5% of eligible wealth. 
-                It should be distributed to the eight categories mentioned in the Quran.
-              </p>
+              <button 
+                onClick={() => navigate('/fatwa')}
+                className="text-sm text-[#00a651] hover:underline"
+              >
+                Visit Fatwa Centre
+              </button>
             </div>
           </div>
-        </CardContent>
-      </MotionCard>
-    </motion.div>
+        </div>
+      </div>
+    </div>
   );
 };
 
