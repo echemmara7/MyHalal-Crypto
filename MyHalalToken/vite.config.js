@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { createLogger, defineConfig } from 'vite';
 
 const isDev = process.env.NODE_ENV !== 'production';
+const isProd = process.env.NODE_ENV === 'production';
 let inlineEditPlugin, editModeDevPlugin;
 
 if (isDev) {
@@ -217,6 +218,16 @@ export default defineConfig({
 				'@babel/generator',
 				'@babel/types'
 			]
+		},
+		outDir: 'dist',
+		assetsDir: 'assets',
+		minify: 'terser',
+		terserOptions: {
+			compress: {
+				drop_console: true,
+				drop_debugger: true
+			}
 		}
-	}
+	},
+	base: '/'
 });
