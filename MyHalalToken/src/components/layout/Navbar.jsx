@@ -1,5 +1,4 @@
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
@@ -10,6 +9,7 @@ import { motion } from 'framer-motion';
 import { useTheme } from '@/components/theme-provider';
 import { useToast } from '@/components/ui/use-toast';
 import { SignedIn, SignedOut, UserButton, useClerk, useAuth } from '@clerk/clerk-react';
+import { isAuthenticated, setAuthenticated } from '@/utils/authFallback';
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -19,6 +19,21 @@ const Navbar = () => {
   const navigateHook = useNavigate(); 
   const { signOut } = useClerk();
   const { isLoaded, userId } = useAuth();
+  const [usingFallback, setUsingFallback] = useState(false);
+  
+  // Check if we need to use fallback auth
+  useEffect(() => {
+    if (!isLoaded) {
+      // If Clerk auth is taking too long, use fallback
+      const timer = setTimeout(() => {
+        if (!isLoaded) {
+          setUsingFallback(true);
+        }
+      }, 3000);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [isLoaded]);
 
   const navLinks = [
     { href: '/dashboard', label: 'Dashboard' },
@@ -46,6 +61,17 @@ const Navbar = () => {
     setIsMobileMenuOpen(false);
     navigateHook(path);
   }
+  
+  const handleSignOut = () => {
+    if (usingFallback) {
+      // Use fallback signout
+      setAuthenticated(false);
+      navigate('/');
+    } else {
+      // Use Clerk signout
+      signOut(() => navigate('/'));
+    }
+  };
 
   return (
     <motion.nav 
@@ -78,25 +104,40 @@ const Navbar = () => {
             {theme === 'dark' ? <Sun className="h-5 w-5 text-yellow-400" /> : <Moon className="h-5 w-5 text-blue-400" />}
           </Button>
           
-          <SignedIn>
-            <Button 
-              variant="outline" 
-              size="sm" 
-              onClick={() => setIsConnectWalletOpen(true)} 
-              className="mr-2 border-primary text-primary hover:bg-primary/10"
-            >
-              <Wallet className="mr-2 h-4 w-4" /> Connect Wallet
-            </Button>
-            <UserButton afterSignOutUrl="/"/>
-          </SignedIn>
-          <SignedOut>
-            <Button variant="outline" size="sm" onClick={() => navigate('/login')} className="hidden sm:inline-flex border-primary text-primary hover:bg-primary/10">
-              <LogIn className="mr-2 h-4 w-4" /> Login
-            </Button>
-            <Button size="sm" onClick={() => navigate('/signup')} className="hidden sm:inline-flex bg-gradient-to-r from-primary to-green-400 hover:from-primary/90 hover:to-green-400/90 text-primary-foreground">
-              <UserPlus className="mr-2 h-4 w-4" /> Sign Up
-            </Button>
-          </SignedOut>
+          {/* Show authenticated UI */}
+          {(isLoaded && userId) || (usingFallback && isAuthenticated()) ? (
+            <>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setIsConnectWalletOpen(true)} 
+                className="mr-2 border-primary text-primary hover:bg-primary/10"
+              >
+                <Wallet className="mr-2 h-4 w-4" /> Connect Wallet
+              </Button>
+              {!usingFallback ? (
+                <UserButton afterSignOutUrl="/"/>
+              ) : (
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={handleSignOut}
+                  className="rounded-full h-8 w-8 p-0 bg-primary text-white"
+                >
+                  <span className="font-semibold">MH</span>
+                </Button>
+              )}
+            </>
+          ) : (
+            <>
+              <Button variant="outline" size="sm" onClick={() => navigate('/login')} className="hidden sm:inline-flex border-primary text-primary hover:bg-primary/10">
+                <LogIn className="mr-2 h-4 w-4" /> Login
+              </Button>
+              <Button size="sm" onClick={() => navigate('/signup')} className="hidden sm:inline-flex bg-gradient-to-r from-primary to-green-400 hover:from-primary/90 hover:to-green-400/90 text-primary-foreground">
+                <UserPlus className="mr-2 h-4 w-4" /> Sign Up
+              </Button>
+            </>
+          )}
           
           <Dialog open={isConnectWalletOpen} onOpenChange={setIsConnectWalletOpen}>
             <DialogContent className="sm:max-w-[425px] bg-card border-border glassmorphic">
@@ -167,27 +208,29 @@ const Navbar = () => {
                 <BookOpen className="mr-2 h-4 w-4" /> Education
               </Link>
             
-            <SignedOut>
-              <Button 
-                className="w-full bg-gradient-to-r from-primary to-green-400 text-primary-foreground mt-2"
-                onClick={() => navigate('/login')}
-              >
-                <LogIn className="mr-2 h-4 w-4" /> Login
-              </Button>
-              <Button 
-                variant="outline"
-                className="w-full border-primary text-primary mt-2"
-                onClick={() => navigate('/signup')}
-              >
-                <UserPlus className="mr-2 h-4 w-4" /> Sign Up
-              </Button>
-            </SignedOut>
-            <SignedIn>
+            {/* Show authenticated UI for mobile */}
+            {(isLoaded && userId) || (usingFallback && isAuthenticated()) ? (
               <div className="pt-2 border-t border-border mt-2">
-                 <Button variant="ghost" className="w-full justify-start" onClick={() => navigate('/dashboard')}>My Dashboard</Button>
-                 <Button variant="ghost" className="w-full justify-start" onClick={() => signOut(() => navigate('/'))}>Log Out</Button>
+                <Button variant="ghost" className="w-full justify-start" onClick={() => navigate('/dashboard')}>My Dashboard</Button>
+                <Button variant="ghost" className="w-full justify-start" onClick={handleSignOut}>Log Out</Button>
               </div>
-            </SignedIn>
+            ) : (
+              <>
+                <Button 
+                  className="w-full bg-gradient-to-r from-primary to-green-400 text-primary-foreground mt-2"
+                  onClick={() => navigate('/login')}
+                >
+                  <LogIn className="mr-2 h-4 w-4" /> Login
+                </Button>
+                <Button 
+                  variant="outline"
+                  className="w-full border-primary text-primary mt-2"
+                  onClick={() => navigate('/signup')}
+                >
+                  <UserPlus className="mr-2 h-4 w-4" /> Sign Up
+                </Button>
+              </>
+            )}
           </div>
         </motion.div>
       )}

@@ -1,0 +1,448 @@
+/* Modern CSS Features (2025) */
+@layer base {
+  :root {
+    /* Core color palette using color-mix for dynamic theming */
+    --primary-base: #00a651;
+    --primary: color-mix(in srgb, var(--primary-base), transparent);
+    --primary-dark: color-mix(in srgb, var(--primary-base), black 20%);
+    --primary-light: color-mix(in srgb, var(--primary-base), white 80%);
+    
+    --gold-base: #d4af37;
+    --gold: color-mix(in srgb, var(--gold-base), transparent);
+    --gold-dark: color-mix(in srgb, var(--gold-base), black 20%);
+    --gold-light: color-mix(in srgb, var(--gold-base), white 80%);
+    
+    /* Dynamic text and background colors */
+    --text-color: #333333;
+    --bg-color: #f8f9fa;
+    --card-bg: #ffffff;
+    --border-color: #e5e7eb;
+    
+    /* Animation durations */
+    --animation-fast: 0.2s;
+    --animation-medium: 0.4s;
+    --animation-slow: 0.8s;
+    
+    /* Easing functions */
+    --ease-bounce: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    --ease-smooth: cubic-bezier(0.4, 0.0, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  }
+
+  .dark {
+    --primary-base: #00a651;
+    --primary: color-mix(in srgb, var(--primary-base), transparent);
+    --primary-dark: color-mix(in srgb, var(--primary-base), black 30%);
+    --primary-light: color-mix(in srgb, var(--primary-base), white 30%);
+    
+    --gold-base: #d4af37;
+    --gold: color-mix(in srgb, var(--gold-base), transparent);
+    --gold-dark: color-mix(in srgb, var(--gold-base), black 20%);
+    --gold-light: color-mix(in srgb, var(--gold-base), white 20%);
+    
+    --text-color: #e5e7eb;
+    --bg-color: #121212;
+    --card-bg: #1f1f1f;
+    --border-color: #2d2d2d;
+  }
+}
+
+/* Container Queries for responsive components */
+@layer components {
+  .defi-card {
+    container-type: inline-size;
+    container-name: card;
+  }
+
+  /* Using container queries for responsive card layouts */
+  @container card (min-width: 300px) {
+    .card-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+  }
+
+  @container card (max-width: 299px) {
+    .card-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  }
+}
+
+/* CSS Nesting for cleaner, contextual styling */
+@layer utilities {
+  .nft-card {
+    position: relative;
+    transition: transform var(--animation-medium) var(--ease-bounce),
+                box-shadow var(--animation-medium) var(--ease-smooth);
+    
+    /* Nested selectors for card elements */
+    & .nft-image {
+      transition: transform var(--animation-medium) var(--ease-smooth);
+      will-change: transform;
+    }
+    
+    & .nft-details {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity var(--animation-medium) var(--ease-smooth),
+                  transform var(--animation-medium) var(--ease-smooth);
+    }
+    
+    /* Hover states using nesting */
+    &:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+      
+      & .nft-image {
+        transform: scale(1.05);
+      }
+      
+      & .nft-details {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      
+      /* Rarity aura effect */
+      &::before {
+        content: '';
+        position: absolute;
+        inset: -5px;
+        border-radius: inherit;
+        padding: 5px;
+        background: linear-gradient(
+          135deg, 
+          var(--primary-light), 
+          var(--gold-light), 
+          var(--primary-light)
+        );
+        -webkit-mask: 
+          linear-gradient(#fff 0 0) content-box, 
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        opacity: 0.7;
+        z-index: -1;
+        animation: rotate-gradient 3s linear infinite;
+      }
+    }
+  }
+  
+  /* Using :has() pseudo-class for parent-child state styling */
+  .defi-action-container:has(.action-button:hover) .stats-display {
+    transform: scale(1.05);
+    color: var(--primary);
+  }
+  
+  /* Wallet connection states */
+  .wallet-connect-button {
+    position: relative;
+    transition: all var(--animation-medium) var(--ease-smooth);
+    
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--gold-base));
+      opacity: 0;
+      transition: opacity var(--animation-medium) var(--ease-smooth);
+      z-index: -1;
+    }
+    
+    &:hover::before {
+      opacity: 1;
+    }
+    
+    &.connected {
+      background: linear-gradient(90deg, var(--primary-light), var(--primary));
+      box-shadow: 0 0 15px var(--primary-light);
+      
+      &::before {
+        animation: pulse 2s var(--ease-in-out) infinite;
+      }
+    }
+  }
+}
+
+/* Subgrid for consistent alignment */
+.nft-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.5rem;
+  
+  & .nft-card {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: 
+      "image"
+      "content"
+      "footer";
+    
+    & .nft-image {
+      grid-area: image;
+    }
+    
+    & .nft-content {
+      grid-area: content;
+      display: grid;
+      grid-template-rows: subgrid;
+    }
+    
+    & .nft-footer {
+      grid-area: footer;
+      display: grid;
+      grid-template-columns: subgrid;
+    }
+  }
+}
+
+/* Performance-optimized animations */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes rotate-gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+/* Loading skeleton with shimmer effect */
+.skeleton-loader {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.05)
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite linear;
+  border-radius: 4px;
+}
+
+/* Accessibility - Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  
+  .nft-card:hover {
+    transform: none !important;
+  }
+  
+  .nft-card:hover .nft-image {
+    transform: none !important;
+  }
+  
+  .skeleton-loader {
+    animation: none !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+  }
+}
+
+/* Enhanced glassmorphism effect */
+.glassmorphic-2025 {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 
+    0 4px 30px rgba(0, 0, 0, 0.1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  transition: all var(--animation-medium) var(--ease-smooth);
+  
+  &:hover {
+    box-shadow: 
+      0 8px 40px rgba(0, 0, 0, 0.15),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+}
+
+/* DeFi-specific animations */
+.value-counter {
+  transition: color var(--animation-medium) var(--ease-smooth);
+  
+  &.increase {
+    color: var(--primary);
+    animation: pulse-up 2s var(--ease-bounce);
+  }
+  
+  &.decrease {
+    color: #e53e3e;
+    animation: pulse-down 2s var(--ease-bounce);
+  }
+}
+
+@keyframes pulse-up {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+    text-shadow: 0 0 10px rgba(0, 166, 81, 0.5);
+  }
+}
+
+@keyframes pulse-down {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+    text-shadow: 0 0 10px rgba(229, 62, 62, 0.5);
+  }
+}
+
+/* NFT tilt effect */
+.tilt-card {
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  
+  & .tilt-content {
+    transform: translateZ(20px);
+    transition: transform var(--animation-medium) var(--ease-smooth);
+  }
+}
+
+/* Success checkmark animation */
+.success-checkmark {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: dash 1s var(--ease-smooth) forwards;
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Transaction confirmation animation */
+.transaction-confirm {
+  position: relative;
+  overflow: hidden;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.2),
+      transparent
+    );
+    transform: translateX(-100%);
+    animation: slide 1.5s var(--ease-in-out) infinite;
+  }
+}
+
+@keyframes slide {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* View transitions for page navigation */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+/* Apply view transitions */
+.view-transition-fade {
+  view-transition-name: fade;
+}
+
+::view-transition-old(fade) {
+  animation: fade-out var(--animation-medium) var(--ease-smooth) forwards;
+}
+
+::view-transition-new(fade) {
+  animation: fade-in var(--animation-medium) var(--ease-smooth) forwards;
+}
+
+/* NFT rarity indicators */
+.rarity-common {
+  --rarity-color: #6b7280;
+}
+
+.rarity-uncommon {
+  --rarity-color: #10b981;
+}
+
+.rarity-rare {
+  --rarity-color: #3b82f6;
+}
+
+.rarity-epic {
+  --rarity-color: #8b5cf6;
+}
+
+.rarity-legendary {
+  --rarity-color: var(--gold-base);
+}
+
+.rarity-indicator {
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, var(--rarity-color), transparent 50%);
+    opacity: 0.7;
+    z-index: -1;
+  }
+}

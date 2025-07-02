@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
-import { ClerkProvider, SignedIn, SignedOut, RedirectToSignIn } from '@clerk/clerk-react';
+import { ClerkProvider, SignedIn, SignedOut } from '@clerk/clerk-react';
+import AuthWrapper from '@/components/auth/AuthWrapper';
 
 import { Toaster } from '@/components/ui/toaster';
 import Navbar from '@/components/layout/Navbar';
@@ -15,7 +16,9 @@ import FatwaDetailPage from '@/pages/FatwaDetailPage';
 import ZakatCalculatorPage from '@/pages/ZakatCalculatorPage';
 import HalalAssetsPage from '@/pages/HalalAssetsPage';
 import StakingPage from '@/pages/StakingPage';
+import EnhancedStakingPage from '@/pages/EnhancedStakingPage';
 import NftMarketplacePage from '@/pages/NftMarketplacePage';
+import EnhancedNftMarketplacePage from '@/pages/EnhancedNftMarketplacePage';
 import ComplianceDashboardPage from '@/pages/ComplianceDashboardPage';
 import EducationalHubPage from '@/pages/EducationalHubPage';
 import PartnershipsPage from '@/pages/PartnershipsPage';
@@ -74,8 +77,8 @@ function AppContent() {
             <Route path="/trade/:symbol" element={<TradeDetailPage />} />
             
             <Route path="/halal-assets" element={<ModernDashboardPage />} />
-            <Route path="/staking" element={<ModernDashboardPage />} />
-            <Route path="/nft-marketplace" element={<ModernDashboardPage />} />
+            <Route path="/staking" element={<EnhancedStakingPage />} />
+            <Route path="/nft-marketplace" element={<EnhancedNftMarketplacePage />} />
             <Route path="/compliance-dashboard" element={<ModernDashboardPage />} />
             <Route path="/education" element={<ModernDashboardPage />} />
             <Route path="/partnerships" element={<ModernDashboardPage />} />
@@ -114,7 +117,6 @@ function App() {
       <ClerkProvider
         publishableKey={PUBLISHABLE_KEY}
         navigate={(to) => navigate(to)}
-        allowedRedirectOrigins={[window.location.origin]}
         appearance={{
           layout: {
             termsUrl: "/legal/terms-of-service",
@@ -127,7 +129,9 @@ function App() {
         afterSignInUrl="/dashboard"
         afterSignUpUrl="/dashboard"
       >
-        <AppContent />
+        <AuthWrapper>
+          <AppContent />
+        </AuthWrapper>
       </ClerkProvider>
     );
   };

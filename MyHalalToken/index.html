@@ -7,6 +7,19 @@
 		<meta name="description" content="MyHalal Crypto - Halal-compliant cryptocurrency platform" />
 		<meta name="theme-color" content="#00a651" />
 		<title>MyHalal Crypto</title>
+		<script>
+			// Fallback for Clerk authentication
+			window.clerkFallback = {
+				isAuthenticated: false,
+				setAuthenticated: function(value) {
+					this.isAuthenticated = value;
+					localStorage.setItem('auth', value ? 'true' : 'false');
+				},
+				getAuthenticated: function() {
+					return localStorage.getItem('auth') === 'true' || this.isAuthenticated;
+				}
+			};
+		</script>
 	</head>
 	<body>
 		<div id="root"></div>
