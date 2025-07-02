@@ -6,7 +6,7 @@ const HomePage = () => {
 
   useEffect(() => {
     // Redirect to the modern dashboard mockup
-    navigate('/modern-dashboard');
+    navigate('/dashboard-demo');
   }, [navigate]);
 
   return (

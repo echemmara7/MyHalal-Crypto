@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import '../styles/dashboard.css';
 
@@ -8,6 +8,7 @@ import Logo from '../components/ui/logo';
 import HalalBadge from '../components/ui/halal-badge';
 import CryptoCard from '../components/ui/crypto-card';
 import NewsTicker from '../components/ui/news-ticker';
+import ThemeToggle from '../components/ui/theme-toggle';
 
 // Icons
 import { 
@@ -24,6 +25,7 @@ import {
 } from 'lucide-react';
 
 const ModernDashboardPage = () => {
+  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cryptoData, setCryptoData] = useState([
     { 
@@ -73,17 +75,18 @@ const ModernDashboardPage = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#f8f9fa]">
+    <div className="flex flex-col min-h-screen bg-[var(--bg-color)] text-[var(--text-color)] transition-colors duration-200">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
+      <header className="bg-[var(--card-bg)] border-b border-[var(--border-color)] sticky top-0 z-30 transition-colors duration-200">
         <div className="container mx-auto px-4 py-3 flex justify-between items-center">
           <Logo size="default" />
           
           <div className="hidden md:flex items-center space-x-4">
-            <button className="p-2 rounded-full hover:bg-gray-100">
+            <ThemeToggle />
+            <button className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
               <Search size={20} />
             </button>
-            <button className="p-2 rounded-full hover:bg-gray-100 relative">
+            <button className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 relative">
               <Bell size={20} />
               <span className="absolute top-1 right-1 bg-red-500 rounded-full w-2 h-2"></span>
             </button>
@@ -101,28 +104,43 @@ const ModernDashboardPage = () => {
 
       <div className="flex flex-1">
         {/* Sidebar - Desktop */}
-        <aside className="hidden md:block w-64 bg-white border-r border-gray-200 p-4">
+        <aside className="hidden md:block w-64 bg-[var(--card-bg)] border-r border-[var(--border-color)] p-4 transition-colors duration-200">
           <nav className="space-y-1">
-            <Link to="/dashboard" className="flex items-center space-x-3 px-3 py-3 rounded-lg bg-[#e6f7ef] text-[#00a651]">
+            <button 
+              onClick={() => navigate('/modern-dashboard')} 
+              className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg bg-[#e6f7ef] text-[#00a651] dark:bg-[#004d25] dark:text-white"
+            >
               <Home size={20} />
               <span className="font-medium">Dashboard</span>
-            </Link>
-            <Link to="/market" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+            </button>
+            <button 
+              onClick={() => navigate('/modern-dashboard')} 
+              className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+            >
               <BarChart2 size={20} />
               <span className="font-medium">Market</span>
-            </Link>
-            <Link to="/fatwa" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+            </button>
+            <button 
+              onClick={() => navigate('/modern-dashboard')} 
+              className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+            >
               <Book size={20} />
               <span className="font-medium">Fatwa Centre</span>
-            </Link>
-            <Link to="/zakat" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+            </button>
+            <button 
+              onClick={() => navigate('/modern-dashboard')} 
+              className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+            >
               <Calculator size={20} />
               <span className="font-medium">Zakat Calculator</span>
-            </Link>
-            <Link to="/settings" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+            </button>
+            <button 
+              onClick={() => navigate('/modern-dashboard')} 
+              className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+            >
               <Settings size={20} />
               <span className="font-medium">Settings</span>
-            </Link>
+            </button>
           </nav>
           
           <div className="mt-8 p-4 bg-[#f0f8ff] rounded-lg border border-[#d4e6f1]">
@@ -151,26 +169,56 @@ const ModernDashboardPage = () => {
               </div>
               
               <nav className="space-y-1">
-                <Link to="/dashboard" className="flex items-center space-x-3 px-3 py-3 rounded-lg bg-[#e6f7ef] text-[#00a651]">
+                <button 
+                  onClick={() => {
+                    navigate('/modern-dashboard');
+                    setMobileMenuOpen(false);
+                  }} 
+                  className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg bg-[#e6f7ef] text-[#00a651] dark:bg-[#004d25] dark:text-white"
+                >
                   <Home size={20} />
                   <span className="font-medium">Dashboard</span>
-                </Link>
-                <Link to="/market" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+                </button>
+                <button 
+                  onClick={() => {
+                    navigate('/modern-dashboard');
+                    setMobileMenuOpen(false);
+                  }} 
+                  className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+                >
                   <BarChart2 size={20} />
                   <span className="font-medium">Market</span>
-                </Link>
-                <Link to="/fatwa" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+                </button>
+                <button 
+                  onClick={() => {
+                    navigate('/modern-dashboard');
+                    setMobileMenuOpen(false);
+                  }} 
+                  className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+                >
                   <Book size={20} />
                   <span className="font-medium">Fatwa Centre</span>
-                </Link>
-                <Link to="/zakat" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+                </button>
+                <button 
+                  onClick={() => {
+                    navigate('/modern-dashboard');
+                    setMobileMenuOpen(false);
+                  }} 
+                  className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+                >
                   <Calculator size={20} />
                   <span className="font-medium">Zakat Calculator</span>
-                </Link>
-                <Link to="/settings" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+                </button>
+                <button 
+                  onClick={() => {
+                    navigate('/modern-dashboard');
+                    setMobileMenuOpen(false);
+                  }} 
+                  className="w-full flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+                >
                   <Settings size={20} />
                   <span className="font-medium">Settings</span>
-                </Link>
+                </button>
               </nav>
             </motion.div>
           </div>

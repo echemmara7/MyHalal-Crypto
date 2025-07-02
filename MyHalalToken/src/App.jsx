@@ -65,6 +65,7 @@ function AppContent() {
             
             <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
             <Route path="/modern-dashboard" element={<ModernDashboardPage />} />
+            <Route path="/dashboard-demo" element={<ModernDashboardPage />} />
             <Route path="/portfolio" element={<ProtectedRoute><PortfolioPage /></ProtectedRoute>} />
             <Route path="/trade" element={<ProtectedRoute><TradePage /></ProtectedRoute>} />
             

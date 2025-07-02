@@ -1,4 +1,27 @@
 /* Dashboard specific styles */
+:root {
+  --primary-color: #00a651;
+  --primary-dark: #008a44;
+  --primary-light: #e6f7ef;
+  --gold-color: #d4af37;
+  --gold-dark: #b8860b;
+  --text-color: #333333;
+  --bg-color: #f8f9fa;
+  --card-bg: #ffffff;
+  --border-color: #e5e7eb;
+}
+
+.dark {
+  --primary-color: #00a651;
+  --primary-dark: #008a44;
+  --primary-light: #004d25;
+  --gold-color: #d4af37;
+  --gold-dark: #b8860b;
+  --text-color: #e5e7eb;
+  --bg-color: #121212;
+  --card-bg: #1f1f1f;
+  --border-color: #2d2d2d;
+}
 @keyframes marquee {
   0% {
     transform: translateX(100%);
