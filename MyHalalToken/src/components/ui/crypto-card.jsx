@@ -1,11 +1,16 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import HalalBadge from './halal-badge';
 
 const CryptoCard = ({ crypto }) => {
   const { name, symbol, price, change, isHalal } = crypto;
+  const navigate = useNavigate();
   
   return (
-    <div className="bg-[var(--card-bg)] rounded-xl p-4 shadow-sm border border-[var(--border-color)] hover:shadow-md transition-all halal-card">
+    <div 
+      className="bg-[var(--card-bg)] rounded-xl p-4 shadow-sm border border-[var(--border-color)] hover:shadow-md transition-all halal-card cursor-pointer"
+      onClick={() => navigate(`/trade/${symbol}`)}
+    >
       <div className="flex justify-between items-start mb-3">
         <div>
           <h3 className="font-semibold">{name}</h3>

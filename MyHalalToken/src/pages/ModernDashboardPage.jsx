@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useAuth, useUser, SignedIn, SignedOut } from '@clerk/clerk-react';
+import ProtectedSection from '../components/auth/ProtectedSection';
+import UserContent from '../components/auth/UserContent';
 import '../styles/dashboard.css';
 
 // Components
@@ -26,7 +29,12 @@ import {
 
 const ModernDashboardPage = () => {
   const navigate = useNavigate();
+  const { isLoaded: authLoaded, userId } = useAuth();
+  const { isLoaded: userLoaded, user } = useUser();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [tokenCheckModalOpen, setTokenCheckModalOpen] = useState(false);
+  const [tokenAddress, setTokenAddress] = useState('');
+  const [tokenCheckResult, setTokenCheckResult] = useState(null);
   const [cryptoData, setCryptoData] = useState([
     { 
       name: 'Bitcoin', 
@@ -72,6 +80,32 @@ const ModernDashboardPage = () => {
   // Toggle mobile menu
   const toggleMobileMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen);
+  };
+  
+  // Check token halal status
+  const checkTokenStatus = () => {
+    // Simulate API call
+    setTimeout(() => {
+      if (tokenAddress.toLowerCase().includes('haram') || tokenAddress.toLowerCase().includes('doge')) {
+        setTokenCheckResult({
+          isHalal: false,
+          reason: 'High speculation risk and potential gambling concerns',
+          details: 'This token has characteristics that may not comply with Shariah principles.'
+        });
+      } else {
+        setTokenCheckResult({
+          isHalal: true,
+          reason: 'Passes Shariah screening criteria',
+          details: 'This token meets our Shariah compliance standards for investment.'
+        });
+      }
+    }, 1000);
+  };
+  
+  // Reset token check
+  const resetTokenCheck = () => {
+    setTokenAddress('');
+    setTokenCheckResult(null);
   };
 
   return (
@@ -230,16 +264,54 @@ const ModernDashboardPage = () => {
           <section className="mb-6">
             <div className="bg-gradient-to-r from-[#00a651] to-[#008a44] rounded-xl p-6 text-white shadow-md islamic-pattern relative overflow-hidden">
               <div className="relative z-10">
-                <h1 className="text-2xl md:text-3xl font-bold mb-2">Assalamu Alaikum, Brother</h1>
-                <p className="opacity-90 mb-4">Welcome to your Shariah-compliant crypto dashboard</p>
-                <a 
-                  href="https://myhalal-crypto.vercel.app" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="inline-block px-6 py-2.5 bg-white text-[#00a651] font-medium rounded-lg shadow-sm hover:shadow-md transition-all islamic-button"
-                >
-                  Subscribe Now
-                </a>
+                <UserContent
+                  authenticatedContent={(user) => (
+                    <>
+                      <h1 className="text-2xl md:text-3xl font-bold mb-2">Assalamu Alaikum, {user.firstName || 'Brother'}</h1>
+                      <p className="opacity-90 mb-4">Welcome back to your Shariah-compliant crypto dashboard</p>
+                      <div className="flex flex-wrap gap-3">
+                        <button 
+                          onClick={() => navigate('/portfolio')}
+                          className="inline-block px-6 py-2.5 bg-white text-[#00a651] font-medium rounded-lg shadow-sm hover:shadow-md transition-all islamic-button"
+                        >
+                          View Portfolio
+                        </button>
+                        <button 
+                          onClick={() => navigate('/trade')}
+                          className="inline-block px-6 py-2.5 bg-[#d4af37] text-white font-medium rounded-lg shadow-sm hover:shadow-md transition-all gold-button"
+                        >
+                          Trade Now
+                        </button>
+                      </div>
+                    </>
+                  )}
+                  unauthenticatedContent={
+                    <>
+                      <h1 className="text-2xl md:text-3xl font-bold mb-2">Assalamu Alaikum, Brother</h1>
+                      <p className="opacity-90 mb-4">Welcome to your Shariah-compliant crypto dashboard</p>
+                      <div className="flex flex-wrap gap-3">
+                        <button 
+                          onClick={() => navigate('/login')}
+                          className="inline-block px-6 py-2.5 bg-white text-[#00a651] font-medium rounded-lg shadow-sm hover:shadow-md transition-all islamic-button"
+                        >
+                          Sign In
+                        </button>
+                        <button 
+                          onClick={() => navigate('/signup')}
+                          className="inline-block px-6 py-2.5 bg-[#d4af37] text-white font-medium rounded-lg shadow-sm hover:shadow-md transition-all gold-button"
+                        >
+                          Sign Up
+                        </button>
+                      </div>
+                    </>
+                  }
+                  loadingContent={
+                    <>
+                      <h1 className="text-2xl md:text-3xl font-bold mb-2">Assalamu Alaikum</h1>
+                      <p className="opacity-90 mb-4">Loading your dashboard...</p>
+                    </>
+                  }
+                />
               </div>
               <div className="absolute top-0 right-0 h-full w-1/3 flex items-center justify-center opacity-10">
                 <div className="w-32 h-32 rounded-full border-4 border-white flex items-center justify-center">
@@ -260,7 +332,10 @@ const ModernDashboardPage = () => {
           <section className="mb-6">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-semibold text-gray-800">Halal Crypto Price Index</h2>
-              <button className="text-sm text-[#00a651] hover:underline flex items-center">
+              <button 
+                onClick={() => navigate('/trade')} 
+                className="text-sm text-[#00a651] hover:underline flex items-center"
+              >
                 View All <ChevronRight size={16} />
               </button>
             </div>
@@ -280,7 +355,10 @@ const ModernDashboardPage = () => {
                   <h2 className="text-xl font-semibold text-gray-800 mb-2">Is your crypto halal?</h2>
                   <p className="text-gray-600">Check if your token meets Shariah compliance standards</p>
                 </div>
-                <button className="islamic-button px-6 py-3 rounded-lg shadow-sm">
+                <button 
+                  onClick={() => setTokenCheckModalOpen(true)}
+                  className="islamic-button px-6 py-3 rounded-lg shadow-sm"
+                >
                   Check Token Status
                 </button>
               </div>
@@ -295,13 +373,154 @@ const ModernDashboardPage = () => {
                 </svg>
               </div>
             </div>
+            
+            {/* Token Check Modal */}
+            {tokenCheckModalOpen && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+                <div 
+                  className="bg-[var(--card-bg)] rounded-xl p-6 shadow-lg max-w-md w-full mx-4 relative"
+                  onClick={e => e.stopPropagation()}
+                >
+                  <button 
+                    onClick={() => {
+                      setTokenCheckModalOpen(false);
+                      resetTokenCheck();
+                    }}
+                    className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
+                  >
+                    <X size={20} />
+                  </button>
+                  
+                  <h2 className="text-xl font-semibold mb-4">Check Token Halal Status</h2>
+                  
+                  {!tokenCheckResult ? (
+                    <div>
+                      <p className="text-sm text-gray-600 mb-4">
+                        Enter a token address or name to check if it complies with Shariah principles
+                      </p>
+                      <input
+                        type="text"
+                        value={tokenAddress}
+                        onChange={(e) => setTokenAddress(e.target.value)}
+                        placeholder="Token address or name"
+                        className="w-full p-3 border border-[var(--border-color)] rounded-md mb-4"
+                      />
+                      <button
+                        onClick={checkTokenStatus}
+                        disabled={!tokenAddress.trim()}
+                        className="w-full islamic-button px-4 py-2 rounded-md disabled:opacity-50"
+                      >
+                        Check Status
+                      </button>
+                    </div>
+                  ) : (
+                    <div>
+                      <div className="flex items-center mb-4">
+                        <div className={`p-3 rounded-full ${tokenCheckResult.isHalal ? 'bg-[#e6f7ef]' : 'bg-[#fff5f5]'} mr-3`}>
+                          {tokenCheckResult.isHalal ? (
+                            <Check size={24} className="text-[#00a651]" />
+                          ) : (
+                            <AlertTriangle size={24} className="text-[#e53e3e]" />
+                          )}
+                        </div>
+                        <div>
+                          <h3 className="font-medium">{tokenCheckResult.isHalal ? 'Halal' : 'Caution'}</h3>
+                          <p className="text-sm text-gray-600">{tokenCheckResult.reason}</p>
+                        </div>
+                      </div>
+                      
+                      <div className="bg-[var(--bg-color)] p-4 rounded-md mb-4">
+                        <h4 className="font-medium mb-2">Details:</h4>
+                        <p className="text-sm">{tokenCheckResult.details}</p>
+                      </div>
+                      
+                      <div className="flex justify-between">
+                        <button
+                          onClick={resetTokenCheck}
+                          className="px-4 py-2 border border-[var(--border-color)] rounded-md"
+                        >
+                          Check Another
+                        </button>
+                        <button
+                          onClick={() => setTokenCheckModalOpen(false)}
+                          className="islamic-button px-4 py-2 rounded-md"
+                        >
+                          Close
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </section>
 
+          {/* Portfolio Section - Protected */}
+          <section className="mb-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-semibold text-gray-800">Your Portfolio</h2>
+              <button 
+                onClick={() => navigate('/portfolio')}
+                className="text-sm text-[#00a651] hover:underline flex items-center"
+              >
+                View Details <ChevronRight size={16} />
+              </button>
+            </div>
+            
+            <ProtectedSection
+              fallback={
+                <div className="bg-[var(--card-bg)] rounded-xl p-6 shadow-sm border border-[var(--border-color)] transition-colors duration-200 text-center">
+                  <h3 className="text-lg font-medium mb-2">Track Your Halal Investments</h3>
+                  <p className="text-sm text-gray-500 mb-4">
+                    Sign in to view and manage your Shariah-compliant portfolio
+                  </p>
+                  <div className="flex justify-center gap-3">
+                    <button 
+                      onClick={() => navigate('/login')}
+                      className="px-4 py-2 bg-[#00a651] text-white rounded-md hover:bg-[#008a44] transition-colors"
+                    >
+                      Sign In
+                    </button>
+                    <button 
+                      onClick={() => navigate('/signup')}
+                      className="px-4 py-2 bg-[#d4af37] text-white rounded-md hover:bg-[#b8860b] transition-colors"
+                    >
+                      Sign Up
+                    </button>
+                  </div>
+                </div>
+              }
+            >
+              <div className="bg-[var(--card-bg)] rounded-xl p-4 shadow-sm border border-[var(--border-color)] transition-colors duration-200">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="p-4 border border-[var(--border-color)] rounded-lg">
+                    <h3 className="text-sm font-medium text-gray-500">Total Balance</h3>
+                    <p className="text-2xl font-bold mt-1">$12,456.78</p>
+                    <span className="text-xs text-green-500">+5.6% (24h)</span>
+                  </div>
+                  <div className="p-4 border border-[var(--border-color)] rounded-lg">
+                    <h3 className="text-sm font-medium text-gray-500">Halal Assets</h3>
+                    <p className="text-2xl font-bold mt-1">8</p>
+                    <span className="text-xs text-[#00a651]">100% Shariah Compliant</span>
+                  </div>
+                  <div className="p-4 border border-[var(--border-color)] rounded-lg">
+                    <h3 className="text-sm font-medium text-gray-500">Zakat Due</h3>
+                    <p className="text-2xl font-bold mt-1">$311.42</p>
+                    <span className="text-xs text-[#d4af37]">Due in 45 days</span>
+                  </div>
+                </div>
+              </div>
+            </ProtectedSection>
+          </section>
+          
           {/* Recent Fatwas */}
           <section className="mb-6">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-semibold text-gray-800">Recent Fatwas</h2>
-              <button className="text-sm text-[#00a651] hover:underline flex items-center">
+              <button 
+                onClick={() => navigate('/fatwa')}
+                className="text-sm text-[#00a651] hover:underline flex items-center"
+              >
                 View All <ChevronRight size={16} />
               </button>
             </div>
@@ -313,7 +532,12 @@ const ModernDashboardPage = () => {
                   <p className="text-sm text-gray-600 mb-2">Bitcoin is permissible as an investment vehicle as long as it's not used for speculation or gambling purposes.</p>
                   <div className="flex justify-between text-xs text-gray-500">
                     <span>Mufti Abdullah • 2 days ago</span>
-                    <button className="text-[#00a651] hover:underline">Read More</button>
+                    <button 
+                      onClick={() => navigate('/fatwa/bitcoin-investment')}
+                      className="text-[#00a651] hover:underline"
+                    >
+                      Read More
+                    </button>
                   </div>
                 </div>
                 
@@ -322,7 +546,12 @@ const ModernDashboardPage = () => {
                   <p className="text-sm text-gray-600 mb-2">Staking in PoS cryptocurrencies is generally permissible as it represents a form of partnership rather than interest.</p>
                   <div className="flex justify-between text-xs text-gray-500">
                     <span>Mufti Faraz Adam • 1 week ago</span>
-                    <button className="text-[#00a651] hover:underline">Read More</button>
+                    <button 
+                      onClick={() => navigate('/fatwa/staking-pos')}
+                      className="text-[#00a651] hover:underline"
+                    >
+                      Read More
+                    </button>
                   </div>
                 </div>
               </div>

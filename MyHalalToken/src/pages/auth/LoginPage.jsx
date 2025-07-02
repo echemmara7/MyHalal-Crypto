@@ -13,7 +13,13 @@ const LoginPage = () => {
       className="flex justify-center items-center min-h-[calc(100vh-200px)] py-12 bg-gradient-to-br from-background to-background/80"
     >
       <div className="p-4 sm:p-8 bg-card rounded-xl shadow-2xl glassmorphic w-full max-w-md">
-        <SignIn path="/login" routing="path" signUpUrl="/signup" redirectUrl="/dashboard" />
+        <SignIn 
+          path="/login" 
+          routing="path" 
+          signUpUrl="/signup" 
+          redirectUrl="/dashboard"
+          afterSignInUrl="/dashboard"
+        />
       </div>
     </motion.div>
   );

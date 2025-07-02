@@ -9,7 +9,7 @@ import { ShieldCheck, Wallet, Settings, LogOut, UserCircle, Moon, Sun, Menu, X, 
 import { motion } from 'framer-motion';
 import { useTheme } from '@/components/theme-provider';
 import { useToast } from '@/components/ui/use-toast';
-import { SignedIn, SignedOut, UserButton, useClerk } from '@clerk/clerk-react';
+import { SignedIn, SignedOut, UserButton, useClerk, useAuth } from '@clerk/clerk-react';
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -17,7 +17,8 @@ const Navbar = () => {
   const [isConnectWalletOpen, setIsConnectWalletOpen] = useState(false); 
   const { toast } = useToast();
   const navigateHook = useNavigate(); 
-  const { signOut } = useClerk(); // Moved useClerk to the top level
+  const { signOut } = useClerk();
+  const { isLoaded, userId } = useAuth();
 
   const navLinks = [
     { href: '/dashboard', label: 'Dashboard' },
@@ -78,6 +79,14 @@ const Navbar = () => {
           </Button>
           
           <SignedIn>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={() => setIsConnectWalletOpen(true)} 
+              className="mr-2 border-primary text-primary hover:bg-primary/10"
+            >
+              <Wallet className="mr-2 h-4 w-4" /> Connect Wallet
+            </Button>
             <UserButton afterSignOutUrl="/"/>
           </SignedIn>
           <SignedOut>
@@ -90,9 +99,6 @@ const Navbar = () => {
           </SignedOut>
           
           <Dialog open={isConnectWalletOpen} onOpenChange={setIsConnectWalletOpen}>
-            <DialogTrigger asChild>
-              {/* This button might be conditionally rendered or removed if Clerk handles all auth */}
-            </DialogTrigger>
             <DialogContent className="sm:max-w-[425px] bg-card border-border glassmorphic">
               <DialogHeader>
                 <DialogTitle className="text-foreground">Connect your Wallet</DialogTitle>

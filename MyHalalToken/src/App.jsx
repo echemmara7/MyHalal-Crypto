@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { BrowserRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
 import { ClerkProvider, SignedIn, SignedOut, RedirectToSignIn } from '@clerk/clerk-react';
@@ -11,6 +10,7 @@ import DashboardPage from '@/pages/DashboardPage';
 import ModernDashboardPage from '@/pages/ModernDashboardPage';
 import PortfolioPage from '@/pages/PortfolioPage';
 import TradePage from '@/pages/TradePage';
+import TradeDetailPage from '@/pages/TradeDetailPage';
 import HalalAssetsPage from '@/pages/HalalAssetsPage';
 import StakingPage from '@/pages/StakingPage';
 import NftMarketplacePage from '@/pages/NftMarketplacePage';
@@ -43,11 +43,12 @@ if (!PUBLISHABLE_KEY) {
   throw new Error("Missing Publishable Key from App.jsx");
 }
 
-const ProtectedRoute = ({ children }) => {
+// Only used for truly protected content, not navigation
+const ProtectedContent = ({ children, fallback }) => {
   return (
     <>
       <SignedIn>{children}</SignedIn>
-      <SignedOut><RedirectToSignIn redirectUrl="/login" /></SignedOut>
+      <SignedOut>{fallback || null}</SignedOut>
     </>
   );
 };
@@ -68,6 +69,7 @@ function AppContent() {
             <Route path="/dashboard-demo" element={<ModernDashboardPage />} />
             <Route path="/portfolio" element={<ModernDashboardPage />} />
             <Route path="/trade" element={<ModernDashboardPage />} />
+            <Route path="/trade/:symbol" element={<TradeDetailPage />} />
             
             <Route path="/halal-assets" element={<ModernDashboardPage />} />
             <Route path="/staking" element={<ModernDashboardPage />} />
@@ -109,6 +111,18 @@ function App() {
       <ClerkProvider
         publishableKey={PUBLISHABLE_KEY}
         navigate={(to) => navigate(to)}
+        allowedRedirectOrigins={[window.location.origin]}
+        appearance={{
+          layout: {
+            termsUrl: "/legal/terms-of-service",
+            privacyUrl: "/legal/privacy-policy"
+          }
+        }}
+        signInUrl="/login"
+        signUpUrl="/signup"
+        // Disable automatic redirects
+        afterSignInUrl="/dashboard"
+        afterSignUpUrl="/dashboard"
       >
         <AppContent />
       </ClerkProvider>
