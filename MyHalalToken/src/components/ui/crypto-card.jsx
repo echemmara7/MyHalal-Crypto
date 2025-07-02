@@ -1,0 +1,26 @@
+import React from 'react';
+import HalalBadge from './halal-badge';
+
+const CryptoCard = ({ crypto }) => {
+  const { name, symbol, price, change, isHalal } = crypto;
+  
+  return (
+    <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition-all halal-card">
+      <div className="flex justify-between items-start mb-3">
+        <div>
+          <h3 className="font-semibold">{name}</h3>
+          <span className="text-sm text-gray-500">{symbol}</span>
+        </div>
+        <HalalBadge isHalal={isHalal} />
+      </div>
+      <div className="flex justify-between items-end">
+        <span className="text-xl font-bold">{price}</span>
+        <span className={`text-sm ${change.startsWith('+') ? 'text-green-500' : 'text-red-500'}`}>
+          {change}
+        </span>
+      </div>
+    </div>
+  );
+};
+
+export default CryptoCard;

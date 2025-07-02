@@ -1,0 +1,289 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import '../styles/dashboard.css';
+
+// Components
+import Logo from '../components/ui/logo';
+import HalalBadge from '../components/ui/halal-badge';
+import CryptoCard from '../components/ui/crypto-card';
+import NewsTicker from '../components/ui/news-ticker';
+
+// Icons
+import { 
+  Home, 
+  BarChart2, 
+  Book, 
+  Calculator, 
+  Settings, 
+  ChevronRight, 
+  Bell,
+  Search,
+  Menu,
+  X
+} from 'lucide-react';
+
+const ModernDashboardPage = () => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [cryptoData, setCryptoData] = useState([
+    { 
+      name: 'Bitcoin', 
+      symbol: 'BTC', 
+      price: '$67,245.32', 
+      change: '+2.4%', 
+      isHalal: true,
+      reason: 'Passes Shariah screening criteria'
+    },
+    { 
+      name: 'Ethereum', 
+      symbol: 'ETH', 
+      price: '$3,456.78', 
+      change: '+1.2%', 
+      isHalal: true,
+      reason: 'Passes Shariah screening criteria'
+    },
+    { 
+      name: 'Cardano', 
+      symbol: 'ADA', 
+      price: '$0.45', 
+      change: '-0.8%', 
+      isHalal: true,
+      reason: 'Passes Shariah screening criteria'
+    },
+    { 
+      name: 'Dogecoin', 
+      symbol: 'DOGE', 
+      price: '$0.12', 
+      change: '+5.6%', 
+      isHalal: false,
+      reason: 'High speculation, gambling concerns'
+    }
+  ]);
+
+  const [newsItems, setNewsItems] = useState([
+    "New Shariah-compliant crypto exchange launches in Malaysia",
+    "Islamic scholars approve Bitcoin as halal investment",
+    "MyHalal Crypto partners with major Islamic banks",
+    "Zakat calculation on crypto assets simplified with new tool"
+  ]);
+
+  // Toggle mobile menu
+  const toggleMobileMenu = () => {
+    setMobileMenuOpen(!mobileMenuOpen);
+  };
+
+  return (
+    <div className="flex flex-col min-h-screen bg-[#f8f9fa]">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-30">
+        <div className="container mx-auto px-4 py-3 flex justify-between items-center">
+          <Logo size="default" />
+          
+          <div className="hidden md:flex items-center space-x-4">
+            <button className="p-2 rounded-full hover:bg-gray-100">
+              <Search size={20} />
+            </button>
+            <button className="p-2 rounded-full hover:bg-gray-100 relative">
+              <Bell size={20} />
+              <span className="absolute top-1 right-1 bg-red-500 rounded-full w-2 h-2"></span>
+            </button>
+            <div className="w-8 h-8 rounded-full bg-[#00a651] text-white flex items-center justify-center">
+              <span className="font-semibold">MH</span>
+            </div>
+          </div>
+          
+          <button className="md:hidden" onClick={toggleMobileMenu}>
+            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+        <div className="prayer-time-indicator w-full"></div>
+      </header>
+
+      <div className="flex flex-1">
+        {/* Sidebar - Desktop */}
+        <aside className="hidden md:block w-64 bg-white border-r border-gray-200 p-4">
+          <nav className="space-y-1">
+            <Link to="/dashboard" className="flex items-center space-x-3 px-3 py-3 rounded-lg bg-[#e6f7ef] text-[#00a651]">
+              <Home size={20} />
+              <span className="font-medium">Dashboard</span>
+            </Link>
+            <Link to="/market" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+              <BarChart2 size={20} />
+              <span className="font-medium">Market</span>
+            </Link>
+            <Link to="/fatwa" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+              <Book size={20} />
+              <span className="font-medium">Fatwa Centre</span>
+            </Link>
+            <Link to="/zakat" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+              <Calculator size={20} />
+              <span className="font-medium">Zakat Calculator</span>
+            </Link>
+            <Link to="/settings" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+              <Settings size={20} />
+              <span className="font-medium">Settings</span>
+            </Link>
+          </nav>
+          
+          <div className="mt-8 p-4 bg-[#f0f8ff] rounded-lg border border-[#d4e6f1]">
+            <h3 className="font-medium text-sm text-gray-600">Need Help?</h3>
+            <p className="text-xs text-gray-500 mt-1">Contact our Shariah advisors for guidance on halal investments.</p>
+            <button className="mt-3 text-xs font-medium text-[#00a651] hover:underline">
+              Get Support
+            </button>
+          </div>
+        </aside>
+
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+          <div className="fixed inset-0 z-40 bg-black bg-opacity-50" onClick={toggleMobileMenu}>
+            <motion.div 
+              initial={{ x: -300 }}
+              animate={{ x: 0 }}
+              className="absolute top-0 left-0 h-full w-64 bg-white p-4"
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="flex justify-between items-center mb-6">
+                <Logo size="small" />
+                <button onClick={toggleMobileMenu}>
+                  <X size={24} />
+                </button>
+              </div>
+              
+              <nav className="space-y-1">
+                <Link to="/dashboard" className="flex items-center space-x-3 px-3 py-3 rounded-lg bg-[#e6f7ef] text-[#00a651]">
+                  <Home size={20} />
+                  <span className="font-medium">Dashboard</span>
+                </Link>
+                <Link to="/market" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+                  <BarChart2 size={20} />
+                  <span className="font-medium">Market</span>
+                </Link>
+                <Link to="/fatwa" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+                  <Book size={20} />
+                  <span className="font-medium">Fatwa Centre</span>
+                </Link>
+                <Link to="/zakat" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+                  <Calculator size={20} />
+                  <span className="font-medium">Zakat Calculator</span>
+                </Link>
+                <Link to="/settings" className="flex items-center space-x-3 px-3 py-3 rounded-lg hover:bg-gray-100">
+                  <Settings size={20} />
+                  <span className="font-medium">Settings</span>
+                </Link>
+              </nav>
+            </motion.div>
+          </div>
+        )}
+
+        {/* Main Content */}
+        <main className="flex-1 p-4 md:p-6 overflow-auto">
+          {/* Welcome Section */}
+          <section className="mb-6">
+            <div className="bg-gradient-to-r from-[#00a651] to-[#008a44] rounded-xl p-6 text-white shadow-md islamic-pattern relative overflow-hidden">
+              <div className="relative z-10">
+                <h1 className="text-2xl md:text-3xl font-bold mb-2">Assalamu Alaikum, Brother</h1>
+                <p className="opacity-90 mb-4">Welcome to your Shariah-compliant crypto dashboard</p>
+                <a 
+                  href="https://myhalal-crypto.vercel.app" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="inline-block px-6 py-2.5 bg-white text-[#00a651] font-medium rounded-lg shadow-sm hover:shadow-md transition-all islamic-button"
+                >
+                  Subscribe Now
+                </a>
+              </div>
+              <div className="absolute top-0 right-0 h-full w-1/3 flex items-center justify-center opacity-10">
+                <div className="w-32 h-32 rounded-full border-4 border-white flex items-center justify-center">
+                  <div className="w-24 h-24 rounded-full border-4 border-white flex items-center justify-center">
+                    <div className="w-16 h-16 rounded-full bg-white"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* News Ticker */}
+          <section className="mb-6">
+            <NewsTicker items={newsItems} />
+          </section>
+
+          {/* Halal Crypto Price Index */}
+          <section className="mb-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-semibold text-gray-800">Halal Crypto Price Index</h2>
+              <button className="text-sm text-[#00a651] hover:underline flex items-center">
+                View All <ChevronRight size={16} />
+              </button>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {cryptoData.map((crypto, index) => (
+                <CryptoCard key={index} crypto={crypto} />
+              ))}
+            </div>
+          </section>
+
+          {/* Halal Check Section */}
+          <section className="mb-6">
+            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 relative overflow-hidden">
+              <div className="flex flex-col md:flex-row md:items-center justify-between relative z-10">
+                <div className="mb-4 md:mb-0">
+                  <h2 className="text-xl font-semibold text-gray-800 mb-2">Is your crypto halal?</h2>
+                  <p className="text-gray-600">Check if your token meets Shariah compliance standards</p>
+                </div>
+                <button className="islamic-button px-6 py-3 rounded-lg shadow-sm">
+                  Check Token Status
+                </button>
+              </div>
+              <div className="absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 opacity-5">
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                  <path fill="#00a651" d="M100,15 L120,52.5 L160,60 L130,90 L140,130 L100,110 L60,130 L70,90 L40,60 L80,52.5 Z" />
+                </svg>
+              </div>
+              <div className="absolute bottom-0 left-0 w-24 h-24 -ml-6 -mb-6 opacity-5">
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                  <path fill="#d4af37" d="M100,15 L120,52.5 L160,60 L130,90 L140,130 L100,110 L60,130 L70,90 L40,60 L80,52.5 Z" />
+                </svg>
+              </div>
+            </div>
+          </section>
+
+          {/* Recent Fatwas */}
+          <section className="mb-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-semibold text-gray-800">Recent Fatwas</h2>
+              <button className="text-sm text-[#00a651] hover:underline flex items-center">
+                View All <ChevronRight size={16} />
+              </button>
+            </div>
+            
+            <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+              <div className="space-y-4">
+                <div className="p-3 border-b border-gray-100">
+                  <h3 className="font-medium mb-1">Bitcoin as an Investment</h3>
+                  <p className="text-sm text-gray-600 mb-2">Bitcoin is permissible as an investment vehicle as long as it's not used for speculation or gambling purposes.</p>
+                  <div className="flex justify-between text-xs text-gray-500">
+                    <span>Mufti Abdullah • 2 days ago</span>
+                    <button className="text-[#00a651] hover:underline">Read More</button>
+                  </div>
+                </div>
+                
+                <div className="p-3">
+                  <h3 className="font-medium mb-1">Staking in Proof-of-Stake Cryptocurrencies</h3>
+                  <p className="text-sm text-gray-600 mb-2">Staking in PoS cryptocurrencies is generally permissible as it represents a form of partnership rather than interest.</p>
+                  <div className="flex justify-between text-xs text-gray-500">
+                    <span>Mufti Faraz Adam • 1 week ago</span>
+                    <button className="text-[#00a651] hover:underline">Read More</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default ModernDashboardPage;

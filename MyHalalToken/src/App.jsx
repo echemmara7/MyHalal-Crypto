@@ -8,6 +8,7 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import HomePage from '@/pages/HomePage';
 import DashboardPage from '@/pages/DashboardPage';
+import ModernDashboardPage from '@/pages/ModernDashboardPage';
 import PortfolioPage from '@/pages/PortfolioPage';
 import TradePage from '@/pages/TradePage';
 import HalalAssetsPage from '@/pages/HalalAssetsPage';
@@ -63,6 +64,7 @@ function AppContent() {
             <Route path="/signup" element={<SignUpPage />} />
             
             <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+            <Route path="/modern-dashboard" element={<ModernDashboardPage />} />
             <Route path="/portfolio" element={<ProtectedRoute><PortfolioPage /></ProtectedRoute>} />
             <Route path="/trade" element={<ProtectedRoute><TradePage /></ProtectedRoute>} />
             
