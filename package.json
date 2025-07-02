@@ -14,7 +14,7 @@
     "verify": "hardhat verify",
     "build": "cd MyHalalToken && npm run build",
     "dev": "cd MyHalalToken && npm run dev",
-    "vercel-build": "cd MyHalalToken && npm install && npm run build",
+    "vercel-build": "cd MyHalalToken && npm ci && npm run build",
     "deploy:vercel": "node scripts/deploy-vercel.js",
     "deploy:prod": "npm run build && npm run deploy:vercel"
   },

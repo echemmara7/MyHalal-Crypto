@@ -23,10 +23,15 @@ jobs:
         run: npm ci
 
       - name: Install Vite app dependencies
-        run: cd MyHalalToken && npm ci
+        run: |
+          cd MyHalalToken
+          rm -rf node_modules package-lock.json
+          npm install
 
-      - name: Build project
-        run: npm run build
+      - name: Build Vite app directly
+        run: |
+          cd MyHalalToken
+          npm run build
         env:
           NODE_ENV: production
 
