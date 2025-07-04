@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { ethers } from 'ethers';
+import web3Service from '../../services/web3Service';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from './card';
+import { Button } from './button';
+import { Input } from './input';
 import { ArrowDown, RefreshCw, Check, AlertCircle } from 'lucide-react';
-import { useToast } from '@/components/ui/use-toast';
+import { useToast } from './use-toast';
 
 const TokenSwap = ({ className = '' }) => {
   const [fromToken, setFromToken] = useState('ETH');
@@ -22,20 +24,45 @@ const TokenSwap = ({ className = '' }) => {
     SFB: { name: 'SukukFund', symbol: 'SFB', rate: 150 }
   };
 
-  // Calculate exchange rate
+  // Calculate exchange rate with potential blockchain integration
   useEffect(() => {
-    if (fromAmount && fromAmount > 0) {
-      const fromRate = tokens[fromToken].rate;
-      const toRate = tokens[toToken].rate;
-      const convertedAmount = (fromAmount * fromRate / toRate).toFixed(6);
-      setToAmount(convertedAmount);
-    } else {
-      setToAmount('');
-    }
+    const getSwapQuote = async () => {
+      if (fromAmount && parseFloat(fromAmount) > 0) {
+        try {
+          // In a real implementation, we would fetch the quote from a DEX
+          // const quoteData = await web3Service.getSwapQuote(
+          //   fromToken, 
+          //   toToken, 
+          //   ethers.parseUnits(fromAmount, 18)
+          // );
+          // setToAmount(ethers.formatUnits(quoteData.amountOut, 18));
+          
+          // For now, we'll use the mock rates
+          const fromRate = tokens[fromToken].rate;
+          const toRate = tokens[toToken].rate;
+          const convertedAmount = (fromAmount * fromRate / toRate).toFixed(6);
+          setToAmount(convertedAmount);
+        } catch (error) {
+          console.error("Failed to get swap quote:", error);
+          setToAmount('');
+        }
+      } else {
+        setToAmount('');
+      }
+    };
+    
+    getSwapQuote();
   }, [fromAmount, fromToken, toToken]);
+  
+  // Check wallet connection status
+  useEffect(() => {
+    if (web3Service.isConnected) {
+      // We could fetch user token balances here
+    }
+  }, [web3Service.isConnected]);
 
-  // Handle token swap
-  const handleSwap = () => {
+  // Handle token swap with blockchain integration
+  const handleSwap = async () => {
     if (!fromAmount || parseFloat(fromAmount) <= 0) {
       toast({
         title: "Invalid Amount",
@@ -44,11 +71,31 @@ const TokenSwap = ({ className = '' }) => {
       });
       return;
     }
+    
+    if (!web3Service.isConnected) {
+      toast({
+        title: "Wallet Not Connected",
+        description: "Please connect your wallet to swap tokens",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setIsSwapping(true);
 
-    // Simulate swap process
-    setTimeout(() => {
+    try {
+      // In a real implementation, we would call something like:
+      // const tx = await web3Service.executeSwap(
+      //   fromToken,
+      //   toToken,
+      //   ethers.parseUnits(fromAmount, 18),
+      //   ethers.parseUnits(toAmount, 18),
+      //   0.5 // 0.5% slippage
+      // );
+      
+      // For now, we'll simulate the swap
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
       setIsSwapping(false);
       setSwapComplete(true);
 
@@ -64,7 +111,14 @@ const TokenSwap = ({ className = '' }) => {
         setFromAmount('');
         setToAmount('');
       }, 2000);
-    }, 1500);
+    } catch (error) {
+      setIsSwapping(false);
+      toast({
+        title: "Swap Failed",
+        description: error.message || "Failed to complete swap",
+        variant: "destructive",
+      });
+    }
   };
 
   // Switch tokens
@@ -211,6 +265,8 @@ const TokenSwap = ({ className = '' }) => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              aria-label="Swap tokens"
+              role="button"
               className="w-full py-2 bg-primary text-white rounded-md hover:bg-primary/90 transition-colors"
               onClick={handleSwap}
               disabled={!fromAmount || parseFloat(fromAmount) <= 0}

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from './dialog';
+import { Button } from './button';
 import { Wallet, Check, Loader2 } from 'lucide-react';
-import { useToast } from '@/components/ui/use-toast';
+import { useToast } from './use-toast';
+import web3Service from '../../services/web3Service';
 
 const WalletConnect = ({ className = '' }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,13 +19,12 @@ const WalletConnect = ({ className = '' }) => {
     { id: 'walletconnect', name: 'WalletConnect', icon: '🔗' }
   ];
 
-  const handleConnect = (wallet) => {
+  const handleConnect = async (wallet) => {
     setConnecting(true);
     setActiveWallet(wallet);
     
-    // Simulate connection process
-    setTimeout(() => {
-      setConnecting(false);
+    try {
+      const account = await web3Service.connect();
       setConnected(true);
       
       toast({
@@ -36,10 +36,18 @@ const WalletConnect = ({ className = '' }) => {
       setTimeout(() => {
         setIsOpen(false);
       }, 1000);
-    }, 1500);
+    } catch (error) {
+      toast({
+        title: "Connection Failed",
+        description: error.message || "Failed to connect wallet",
+        variant: "destructive",
+      });
+      setConnecting(false);
+    }
   };
 
   const handleDisconnect = () => {
+    web3Service.disconnect();
     setConnected(false);
     setActiveWallet(null);
     
@@ -49,6 +57,22 @@ const WalletConnect = ({ className = '' }) => {
       variant: "default",
     });
   };
+  
+  // Check if wallet is already connected on component mount
+  useEffect(() => {
+    const checkConnection = async () => {
+      if (web3Service.isConnected && web3Service.account) {
+        setConnected(true);
+        // Determine wallet type based on provider
+        const walletType = window.ethereum?.isMetaMask ? 'metamask' : 
+                          window.ethereum?.isCoinbaseWallet ? 'coinbase' : 'walletconnect';
+        const wallet = wallets.find(w => w.id === walletType) || wallets[0];
+        setActiveWallet(wallet);
+      }
+    };
+    
+    checkConnection();
+  }, []);
 
   return (
     <>

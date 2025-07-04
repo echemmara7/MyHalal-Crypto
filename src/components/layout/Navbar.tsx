@@ -7,12 +7,12 @@ import { Logo } from '../ui/logo';
 import { Menu, X, Bell } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
 import { MobileNav } from './MobileNav';
-import { UserNav } from './UserNav';
-import { useWalletContext } from '../../contexts/WalletContext';
+import { UserProfile } from '../auth/UserProfile';
+import { useDemoWalletContext } from '../../contexts/DemoWalletContext';
 
 export function Navbar() {
   const pathname = usePathname();
-  const { isConnected } = useWalletContext();
+  const { isConnected } = useDemoWalletContext();
   const [isScrolled, setIsScrolled] = React.useState(false);
 
   // Update scroll state
@@ -83,7 +83,7 @@ export function Navbar() {
             <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-primary" />
           </Button>
           <ThemeToggle />
-          <UserNav />
+          <UserProfile />
         </div>
       </div>
     </header>

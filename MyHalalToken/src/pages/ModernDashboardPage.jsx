@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import web3Service from '../services/web3Service';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth, useUser, SignedIn, SignedOut } from '@clerk/clerk-react';
@@ -71,6 +72,9 @@ const ModernDashboardPage = () => {
       reason: 'High speculation, gambling concerns'
     }
   ]);
+  
+  const [portfolioData, setPortfolioData] = useState(null);
+  const [isLoadingPortfolio, setIsLoadingPortfolio] = useState(false);
 
   const [newsItems, setNewsItems] = useState([
     "New Shariah-compliant crypto exchange launches in Malaysia",
@@ -84,10 +88,16 @@ const ModernDashboardPage = () => {
     setMobileMenuOpen(!mobileMenuOpen);
   };
   
-  // Check token halal status
-  const checkTokenStatus = () => {
-    // Simulate API call
-    setTimeout(() => {
+  // Check token halal status with blockchain integration
+  const checkTokenStatus = async () => {
+    try {
+      // In a real implementation, we would call something like:
+      // const result = await web3Service.checkTokenCompliance(tokenAddress);
+      // setTokenCheckResult(result);
+      
+      // For now, we'll simulate the API call
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
       if (tokenAddress.toLowerCase().includes('haram') || tokenAddress.toLowerCase().includes('doge')) {
         setTokenCheckResult({
           isHalal: false,
@@ -101,8 +111,37 @@ const ModernDashboardPage = () => {
           details: 'This token meets our Shariah compliance standards for investment.'
         });
       }
-    }, 1000);
+    } catch (error) {
+      toast({
+        title: "Check Failed",
+        description: error.message || "Failed to check token compliance",
+        variant: "destructive",
+      });
+    }
   };
+  
+  // Fetch dashboard data from blockchain
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      if (web3Service.isConnected) {
+        setIsLoadingPortfolio(true);
+        try {
+          const dashboardData = await web3Service.getDashboardData();
+          setPortfolioData(dashboardData);
+          
+          // We could also fetch market data for supported tokens
+          // const marketData = await web3Service.getMarketData();
+          // setCryptoData(marketData);
+        } catch (error) {
+          console.error("Failed to fetch dashboard data:", error);
+        } finally {
+          setIsLoadingPortfolio(false);
+        }
+      }
+    };
+    
+    fetchDashboardData();
+  }, [web3Service.isConnected, web3Service.account]);
   
   // Reset token check
   const resetTokenCheck = () => {
@@ -378,12 +417,18 @@ const ModernDashboardPage = () => {
             
             {/* Token Check Modal */}
             {tokenCheckModalOpen && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+              <div 
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="token-check-title"
+              >
                 <div 
                   className="bg-[var(--card-bg)] rounded-xl p-6 shadow-lg max-w-md w-full mx-4 relative"
                   onClick={e => e.stopPropagation()}
                 >
                   <button 
+                    aria-label="Close dialog"
                     onClick={() => {
                       setTokenCheckModalOpen(false);
                       resetTokenCheck();
@@ -393,7 +438,7 @@ const ModernDashboardPage = () => {
                     <X size={20} />
                   </button>
                   
-                  <h2 className="text-xl font-semibold mb-4">Check Token Halal Status</h2>
+                  <h2 id="token-check-title" className="text-xl font-semibold mb-4">Check Token Halal Status</h2>
                   
                   {!tokenCheckResult ? (
                     <div>
@@ -494,23 +539,47 @@ const ModernDashboardPage = () => {
               }
             >
               <div className="bg-[var(--card-bg)] rounded-xl p-4 shadow-sm border border-[var(--border-color)] transition-colors duration-200">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="p-4 border border-[var(--border-color)] rounded-lg">
-                    <h3 className="text-sm font-medium text-gray-500">Total Balance</h3>
-                    <p className="text-2xl font-bold mt-1">$12,456.78</p>
-                    <span className="text-xs text-green-500">+5.6% (24h)</span>
+                {isLoadingPortfolio ? (
+                  <div className="flex justify-center items-center py-8">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                   </div>
-                  <div className="p-4 border border-[var(--border-color)] rounded-lg">
-                    <h3 className="text-sm font-medium text-gray-500">Halal Assets</h3>
-                    <p className="text-2xl font-bold mt-1">8</p>
-                    <span className="text-xs text-[#00a651]">100% Shariah Compliant</span>
+                ) : portfolioData ? (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="p-4 border border-[var(--border-color)] rounded-lg">
+                      <h3 className="text-sm font-medium text-gray-500">Total Balance</h3>
+                      <p className="text-2xl font-bold mt-1">${portfolioData.portfolioValue}</p>
+                      <span className="text-xs text-green-500">{portfolioData.tokenBalance} HLC</span>
+                    </div>
+                    <div className="p-4 border border-[var(--border-color)] rounded-lg">
+                      <h3 className="text-sm font-medium text-gray-500">Staking</h3>
+                      <p className="text-2xl font-bold mt-1">{portfolioData.stakingInfo?.staked || '0'} HLC</p>
+                      <span className="text-xs text-[#00a651]">{portfolioData.stakingInfo?.rewards || '0'} HLC rewards</span>
+                    </div>
+                    <div className="p-4 border border-[var(--border-color)] rounded-lg">
+                      <h3 className="text-sm font-medium text-gray-500">Zakat Status</h3>
+                      <p className="text-2xl font-bold mt-1">{portfolioData.meetsNisab ? 'Eligible' : 'Not Eligible'}</p>
+                      <span className="text-xs text-[#d4af37]">{portfolioData.meetsNisab ? 'Zakat calculation available' : 'Below Nisab threshold'}</span>
+                    </div>
                   </div>
-                  <div className="p-4 border border-[var(--border-color)] rounded-lg">
-                    <h3 className="text-sm font-medium text-gray-500">Zakat Due</h3>
-                    <p className="text-2xl font-bold mt-1">$311.42</p>
-                    <span className="text-xs text-[#d4af37]">Due in 45 days</span>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="p-4 border border-[var(--border-color)] rounded-lg">
+                      <h3 className="text-sm font-medium text-gray-500">Total Balance</h3>
+                      <p className="text-2xl font-bold mt-1">$0.00</p>
+                      <span className="text-xs text-muted-foreground">Connect wallet to view</span>
+                    </div>
+                    <div className="p-4 border border-[var(--border-color)] rounded-lg">
+                      <h3 className="text-sm font-medium text-gray-500">Halal Assets</h3>
+                      <p className="text-2xl font-bold mt-1">0</p>
+                      <span className="text-xs text-[#00a651]">No assets found</span>
+                    </div>
+                    <div className="p-4 border border-[var(--border-color)] rounded-lg">
+                      <h3 className="text-sm font-medium text-gray-500">Zakat Due</h3>
+                      <p className="text-2xl font-bold mt-1">$0.00</p>
+                      <span className="text-xs text-[#d4af37]">Not applicable</span>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </ProtectedSection>
           </section>

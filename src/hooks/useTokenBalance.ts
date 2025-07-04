@@ -1,144 +1,65 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { ethers } from 'ethers';
-import { useWallet } from './useWallet';
-import { TokenBalance, Token } from '../types';
-import { getContractAddress } from '../config/contracts';
 import { useContract } from './useContract';
-import ERC20ABI from '../abi/ERC20.json';
+import { TokenInfo } from '../types';
+import { useWalletContext } from '../contexts/WalletContext';
 
-export function useTokenBalance(token?: Token) {
-  const { wallet, provider, signer } = useWallet();
-  const [balance, setBalance] = useState<TokenBalance | null>(null);
+export function useTokenBalance() {
+  const { account, provider } = useWalletContext();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  
+  const myHalalTokenContract = useContract('MyHalalToken');
 
-  // Get contract instance for the token
-  const tokenContract = useContract(
-    token?.address || '',
-    ERC20ABI,
-    signer || provider
-  );
-
-  // Fetch token balance
-  const fetchBalance = useCallback(async (address?: string) => {
-    if (!token || !tokenContract || !provider) {
-      return null;
-    }
-
-    const targetAddress = address || wallet.address;
-    if (!targetAddress) {
-      return null;
-    }
-
+  const getTokenInfo = useCallback(async (address: string): Promise<TokenInfo> => {
     setIsLoading(true);
     setError(null);
-
+    
     try {
-      const rawBalance = await tokenContract.balanceOf(targetAddress);
-      const formattedBalance = ethers.formatUnits(rawBalance, token.decimals);
+      let balance = '0';
+      let symbol = 'MHT';
+      let name = 'MyHalal Token';
+      let decimals = 18;
       
-      let balanceUsd: string | undefined;
-      if (token.price?.usd) {
-        const balanceNumber = parseFloat(formattedBalance);
-        balanceUsd = (balanceNumber * token.price.usd).toFixed(2);
+      if (myHalalTokenContract && provider) {
+        try {
+          const tokenBalance = await myHalalTokenContract.balanceOf(address);
+          balance = ethers.formatEther(tokenBalance);
+          symbol = await myHalalTokenContract.symbol();
+          name = await myHalalTokenContract.name();
+          decimals = await myHalalTokenContract.decimals();
+        } catch (err) {
+          console.error('Error fetching token details:', err);
+        }
       }
-
-      const tokenBalance: TokenBalance = {
-        token,
-        balance: formattedBalance,
-        balanceUsd,
-      };
-
-      setBalance(tokenBalance);
-      return tokenBalance;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch token balance';
-      setError(new Error(errorMessage));
-      return null;
-    } finally {
-      setIsLoading(false);
-    }
-  }, [token, tokenContract, provider, wallet.address]);
-
-  // Fetch MyHalal token balance
-  const fetchMyHalalBalance = useCallback(async (address?: string) => {
-    if (!provider || !wallet.chainId) {
-      return null;
-    }
-
-    const tokenAddress = getContractAddress('MyHalalToken', wallet.chainId);
-    if (!tokenAddress) {
-      setError(new Error('MyHalal token address not found for current network'));
-      return null;
-    }
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const tokenContract = new ethers.Contract(
-        tokenAddress,
-        ERC20ABI,
-        signer || provider
-      );
-
-      const targetAddress = address || wallet.address;
-      if (!targetAddress) {
-        throw new Error('No address provided');
-      }
-
-      const [rawBalance, decimals, name, symbol] = await Promise.all([
-        tokenContract.balanceOf(targetAddress),
-        tokenContract.decimals(),
-        tokenContract.name(),
-        tokenContract.symbol(),
-      ]);
-
-      const formattedBalance = ethers.formatUnits(rawBalance, decimals);
-
-      const myHalalToken: Token = {
-        address: tokenAddress,
-        name,
+      
+      return {
         symbol,
+        name,
         decimals,
-        isHalal: true,
-        chainId: wallet.chainId,
+        balance,
+        allowances: {}
       };
-
-      const tokenBalance: TokenBalance = {
-        token: myHalalToken,
-        balance: formattedBalance,
-      };
-
-      setBalance(tokenBalance);
-      return tokenBalance;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch MyHalal token balance';
+      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch token info';
       setError(new Error(errorMessage));
-      return null;
+      
+      // Return default token info on error
+      return {
+        symbol: 'MHT',
+        name: 'MyHalal Token',
+        decimals: 18,
+        balance: '0',
+        allowances: {}
+      };
     } finally {
       setIsLoading(false);
     }
-  }, [provider, signer, wallet.address, wallet.chainId]);
-
-  // Refresh balance when wallet or token changes
-  useEffect(() => {
-    if (wallet.status === 'connected') {
-      if (token) {
-        fetchBalance();
-      } else {
-        fetchMyHalalBalance();
-      }
-    } else {
-      setBalance(null);
-    }
-  }, [wallet.status, wallet.address, wallet.chainId, token, fetchBalance, fetchMyHalalBalance]);
+  }, [myHalalTokenContract, provider]);
 
   return {
-    balance,
+    getTokenInfo,
     isLoading,
-    error,
-    fetchBalance,
-    fetchMyHalalBalance,
+    error
   };
 }

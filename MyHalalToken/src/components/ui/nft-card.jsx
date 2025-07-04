@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from './card';
+import { Button } from './button';
+import { Badge } from './badge';
 import { ShieldCheck, ShoppingCart, Heart, Share2 } from 'lucide-react';
-import { useToast } from '@/components/ui/use-toast';
+import { useToast } from './use-toast';
 
 const NFTCard = ({ 
   nft, 

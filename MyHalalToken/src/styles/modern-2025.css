@@ -1,4 +1,8 @@
 /* Modern CSS Features (2025) */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 @layer base {
   :root {
     /* Core color palette using color-mix for dynamic theming */

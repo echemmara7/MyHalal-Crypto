@@ -1,88 +1,66 @@
-import React from 'react';
-import { Metadata } from 'next';
-import Link from 'next/link';
-import { Button } from '../components/ui/button';
-import { HeroSection } from '../components/layout/HeroSection';
-import { FeatureSection } from '../components/layout/FeatureSection';
-import { TokensSection } from '../components/layout/TokensSection';
-import { StakingSection } from '../components/layout/StakingSection';
-import { PartnersSection } from '../components/layout/PartnersSection';
-import { FAQSection } from '../components/layout/FAQSection';
+"use client";
 
-export const metadata: Metadata = {
-  title: 'MyHalal Crypto | Home',
-  description: 'Welcome to MyHalal Crypto - Halal-Compliant DeFi Platform',
-};
+import React, { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { useAuth } from '@clerk/nextjs';
+import { useDemoWalletContext } from '../contexts/DemoWalletContext';
+import { DemoLoginForm } from '../components/auth/DemoLoginForm';
+import { AuthHeader } from '../components/layout/AuthHeader';
 
 export default function HomePage() {
+  const router = useRouter();
+  const { isSignedIn, isLoaded } = useAuth();
+  const { connectWallet, isConnected } = useDemoWalletContext();
+
+  useEffect(() => {
+    if (isSignedIn || isConnected) {
+      router.push('/dashboard');
+    }
+  }, [isSignedIn, isConnected, router]);
+
+  const handleConnectWallet = async () => {
+    await connectWallet();
+  };
+
   return (
-    <main className="flex flex-col min-h-screen">
-      <HeroSection
-        title="Halal-Compliant DeFi Platform"
-        subtitle="Invest, stake, and trade with confidence knowing your assets are Shariah-compliant"
-        cta={
-          <div className="flex flex-col sm:flex-row gap-4 mt-8">
-            <Button size="lg" asChild>
-              <Link href="/dashboard">Launch App</Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild>
-              <Link href="/education">Learn More</Link>
-            </Button>
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-green-50 to-white dark:from-gray-900 dark:to-gray-800">
+      <AuthHeader />
+      
+      <main className="flex-1 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8">
+          <div className="mb-6 text-center">
+            {/* Logo */}
+            <div className="h-20 w-20 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+              <span className="text-green-600 dark:text-green-400 text-2xl font-bold">MH</span>
+            </div>
+            <h1 className="text-3xl font-bold mb-2">MyHalal Crypto</h1>
+            <p className="text-gray-500 dark:text-gray-400">Shariah-compliant cryptocurrency platform</p>
           </div>
-        }
-      />
-
-      <FeatureSection
-        features={[
-          {
-            title: 'Halal Compliance',
-            description: 'All assets are vetted by Islamic scholars to ensure Shariah compliance',
-            icon: 'shield',
-          },
-          {
-            title: 'Staking Rewards',
-            description: 'Earn halal returns through our tiered staking program',
-            icon: 'trending-up',
-          },
-          {
-            title: 'Zakat Calculator',
-            description: 'Easily calculate and pay your Zakat obligations on crypto assets',
-            icon: 'calculator',
-          },
-          {
-            title: 'NFT Marketplace',
-            description: 'Buy, sell, and collect halal-certified digital assets',
-            icon: 'image',
-          },
-        ]}
-      />
-
-      <TokensSection />
-      
-      <StakingSection />
-      
-      <PartnersSection />
-      
-      <FAQSection
-        faqs={[
-          {
-            question: 'What makes MyHalal Crypto Shariah-compliant?',
-            answer: 'Our platform adheres to Islamic finance principles by avoiding interest (riba), excessive uncertainty (gharar), and gambling (maysir). All listed assets are vetted by our Shariah board.',
-          },
-          {
-            question: 'How does halal staking work?',
-            answer: 'Our staking mechanism is based on profit-sharing principles rather than interest. Returns come from real economic activity and platform growth.',
-          },
-          {
-            question: 'How is Zakat calculated on crypto assets?',
-            answer: 'Zakat is calculated at 2.5% of your eligible crypto holdings that have been in your possession for a full lunar year and exceed the nisab threshold.',
-          },
-          {
-            question: 'Are all cryptocurrencies on the platform halal?',
-            answer: 'Yes, we only list cryptocurrencies that have passed our Shariah compliance screening process.',
-          },
-        ]}
-      />
-    </main>
+          
+          <div className="space-y-6">
+            <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+              <p className="text-sm">
+                Access the world's first fully Shariah-compliant cryptocurrency platform.
+              </p>
+            </div>
+            
+            <button
+              onClick={handleConnectWallet}
+              className="w-full py-3 px-4 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-800 dark:text-white border border-gray-300 dark:border-gray-600 font-medium rounded-lg transition-colors"
+            >
+              Connect Wallet
+            </button>
+            
+            <div className="text-xs text-gray-500 dark:text-gray-400 text-center">
+              <p>By connecting, you agree to our <a href="#" className="text-green-600 dark:text-green-400 hover:underline">Terms of Service</a> and <a href="#" className="text-green-600 dark:text-green-400 hover:underline">Privacy Policy</a></p>
+            </div>
+          </div>
+          
+          {/* Demo Login Form */}
+          <DemoLoginForm />
+        </div>
+      </main>
+    </div>
   );
 }

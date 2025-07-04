@@ -5,7 +5,7 @@ import { useNamedContract } from './useContract';
 import { StakingTier, UserStake, StakingStats } from '../types';
 
 export function useStaking() {
-  const { wallet, signer } = useWallet();
+  const { walletInfo, signer } = useWallet();
   const [userStake, setUserStake] = useState<UserStake | null>(null);
   const [stakingTiers, setStakingTiers] = useState<StakingTier[]>([]);
   const [stats, setStats] = useState<StakingStats | null>(null);
@@ -15,24 +15,24 @@ export function useStaking() {
   // Get staking contract
   const stakingContract = useNamedContract(
     'HalalStaking',
-    wallet.chainId,
+    walletInfo.chainId,
     signer
   );
 
   // Get token contract
   const tokenContract = useNamedContract(
     'MyHalalToken',
-    wallet.chainId,
+    walletInfo.chainId,
     signer
   );
 
   // Fetch user staking info
   const fetchUserStake = useCallback(async (address?: string) => {
-    if (!stakingContract || !wallet.address) {
+    if (!stakingContract || !walletInfo.address) {
       return null;
     }
 
-    const targetAddress = address || wallet.address;
+    const targetAddress = address || walletInfo.address;
     setIsLoading(true);
     setError(null);
 
@@ -63,7 +63,7 @@ export function useStaking() {
     } finally {
       setIsLoading(false);
     }
-  }, [stakingContract, wallet.address]);
+  }, [stakingContract, walletInfo.address]);
 
   // Fetch staking tiers
   const fetchStakingTiers = useCallback(async () => {
@@ -273,14 +273,14 @@ export function useStaking() {
 
   // Load data when wallet changes
   useEffect(() => {
-    if (wallet.status === 'connected' && stakingContract) {
+    if (walletInfo.isConnected && stakingContract) {
       fetchUserStake();
       fetchStakingTiers();
       fetchStakingStats();
     } else {
       setUserStake(null);
     }
-  }, [wallet.status, wallet.address, wallet.chainId, stakingContract, fetchUserStake, fetchStakingTiers, fetchStakingStats]);
+  }, [walletInfo.isConnected, walletInfo.address, walletInfo.chainId, stakingContract, fetchUserStake, fetchStakingTiers, fetchStakingStats]);
 
   return {
     userStake,

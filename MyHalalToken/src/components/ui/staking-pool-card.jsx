@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import web3Service from '../../services/web3Service';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from './card';
+import { Button } from './button';
+import { Slider } from './slider';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs';
 import { Layers, TrendingUp, Percent, ShieldCheck, CalendarDays, Clock, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { useToast } from '@/components/ui/use-toast';
+import { useToast } from './use-toast';
 
 const StakingPoolCard = ({ pool, className = '' }) => {
   const { toast } = useToast();
@@ -48,26 +49,36 @@ const StakingPoolCard = ({ pool, className = '' }) => {
     setShowConfirmation(true);
   };
   
-  // Handle confirmation
-  const handleConfirm = () => {
-    // Simulate staking process
-    setTimeout(() => {
+  // Handle confirmation with actual blockchain interaction
+  const handleConfirm = async () => {
+    try {
+      // Call web3Service to stake tokens
+      await web3Service.stakeTokens(stakeAmount.toString());
+      
       setIsConfirmed(true);
       
+      toast({
+        title: "Staking Successful",
+        description: `Successfully staked ${stakeAmount} ${pool.id.toUpperCase()} for ${stakeDuration} days`,
+        variant: "default",
+      });
+      
+      // Reset form after short delay
       setTimeout(() => {
-        toast({
-          title: "Staking Successful",
-          description: `Successfully staked ${stakeAmount} ${pool.id.toUpperCase()} for ${stakeDuration} days`,
-          variant: "default",
-        });
-        
-        // Reset form
         setIsStaking(false);
         setShowConfirmation(false);
         setIsConfirmed(false);
         setStakeAmount(0);
       }, 2000);
-    }, 1500);
+    } catch (error) {
+      toast({
+        title: "Staking Failed",
+        description: error.message || "Failed to stake tokens. Please try again.",
+        variant: "destructive",
+      });
+      setIsStaking(false);
+      setShowConfirmation(false);
+    }
   };
   
   // Handle cancel

@@ -36,11 +36,11 @@ export const APP_CONFIG = {
   analytics: {
     enabled: true,
     provider: 'segment', // 'segment', 'google', etc.
-    trackingId: import.meta.env.VITE_ANALYTICS_ID || '',
+    trackingId: process.env.NEXT_PUBLIC_ANALYTICS_ID || '',
   },
   auth: {
     providers: ['email', 'wallet'],
-    clerkPublishableKey: import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || '',
+    clerkPublishableKey: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || '',
   },
 };
 

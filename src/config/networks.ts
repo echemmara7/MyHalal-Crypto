@@ -3,7 +3,7 @@ export const SUPPORTED_NETWORKS = {
   // Ethereum Mainnet
   1: {
     name: 'Ethereum Mainnet',
-    rpcUrl: `https://mainnet.infura.io/v3/${import.meta.env.VITE_INFURA_KEY}`,
+    rpcUrl: `https://mainnet.infura.io/v3/${process.env.NEXT_PUBLIC_INFURA_KEY || ''}`,
     blockExplorer: 'https://etherscan.io',
     nativeCurrency: {
       name: 'Ether',
@@ -36,7 +36,7 @@ export const SUPPORTED_NETWORKS = {
   // Sepolia Testnet
   11155111: {
     name: 'Sepolia',
-    rpcUrl: `https://sepolia.infura.io/v3/${import.meta.env.VITE_INFURA_KEY}`,
+    rpcUrl: `https://sepolia.infura.io/v3/${process.env.NEXT_PUBLIC_INFURA_KEY || ''}`,
     blockExplorer: 'https://sepolia.etherscan.io',
     nativeCurrency: {
       name: 'Ether',
@@ -59,3 +59,12 @@ export const RPC_URLS: { [key in SupportedChainId]: string } = Object.entries(SU
   }),
   {} as { [key in SupportedChainId]: string }
 );
+
+// Supported chains array for wallet switching
+export const supportedChains = Object.entries(SUPPORTED_NETWORKS).map(([chainId, network]) => ({
+  chainId: Number(chainId),
+  name: network.name,
+  nativeCurrency: network.nativeCurrency,
+  rpcUrls: [network.rpcUrl],
+  blockExplorerUrls: [network.blockExplorer]
+}));

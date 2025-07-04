@@ -98,7 +98,57 @@ The project follows a modern, scalable architecture for DeFi applications:
 ## Deployment
 
 - **Smart Contracts**: Deploy using Hardhat scripts
-- **Frontend**: Deploy to Vercel or similar platforms
+- **Frontend**: Deploy to Vercel
+
+### Automated Deployment
+
+#### One-Command Deployment (Recommended)
+
+```bash
+# Ultra-minimal one-command deployment
+npm run deploy:now
+```
+
+#### Standard Deployment Options
+
+```bash
+# Standard deployment with options
+npm run deploy
+
+# Quick deployment with minimal output
+npm run deploy:quick
+
+# Deploy with custom commit message
+node deploy.js --message "Your custom commit message"
+
+# Deploy with specific version tag
+node deploy.js --version "v2.1.0"
+
+# Skip specific steps
+node deploy.js --skip-build --skip-tag
+
+# Show all options
+node deploy.js --help
+```
+
+#### Alternative Deployment Scripts
+
+```bash
+# Quick deployment with custom message
+./quick-deploy.sh "Optional commit message"
+
+# CI/CD deployment
+npm run ci-deploy
+
+# Legacy deployment script
+npm run deploy:legacy
+```
+
+The script will:
+1. Commit all changes with the provided message (or default message)
+2. Create a new tag (auto-incremented or specified)
+3. Push changes and tags to the repository
+4. Deploy to Vercel production environment
 
 ## License
 

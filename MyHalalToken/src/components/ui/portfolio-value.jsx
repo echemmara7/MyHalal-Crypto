@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardHeader, CardTitle } from './card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs';
 import { TrendingUp, TrendingDown, DollarSign, Clock } from 'lucide-react';
 
 // Animated counter component

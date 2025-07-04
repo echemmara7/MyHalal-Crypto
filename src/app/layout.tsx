@@ -1,46 +1,43 @@
-import React from 'react';
-import { Metadata } from 'next';
-import { ClerkProvider } from '@clerk/nextjs';
-import { ThemeProvider } from '../components/theme-provider';
-import { Toaster } from '../components/ui/toaster';
-import { WalletProvider } from '../contexts/WalletContext';
-import { TokenProvider } from '../contexts/TokenContext';
-import { StakingProvider } from '../contexts/StakingContext';
+import { type Metadata } from 'next';
+import { Inter } from 'next/font/google';
 import '../styles/globals.css';
+import { ClerkProvider } from '@clerk/nextjs';
+import { DemoProvider } from '../contexts/DemoContext';
+import { DemoWalletProvider } from '../contexts/DemoWalletContext';
+import { TokenProvider } from '../contexts/DemoTokenContext';
+import { StakingProvider } from '../contexts/DemoStakingContext';
+import { Walkthrough } from '../components/shared/Walkthrough';
+import { DemoModeIndicator } from '../components/shared/DemoModeIndicator';
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  title: 'MyHalal Crypto | Halal-Compliant DeFi Platform',
-  description: 'A Shariah-compliant cryptocurrency platform for Islamic finance',
-  keywords: 'halal crypto, islamic finance, shariah compliant, defi, staking, zakat',
+  title: 'MyHalal Crypto',
+  description: 'Shariah-compliant cryptocurrency platform',
 };
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head />
-      <body>
-        <ClerkProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="dark"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <WalletProvider>
+    <ClerkProvider>
+      <html lang="en">
+        <body className={`${inter.variable} antialiased`}>
+          <DemoProvider>
+            <DemoWalletProvider>
               <TokenProvider>
                 <StakingProvider>
                   {children}
-                  <Toaster />
+                  <Walkthrough />
+                  <DemoModeIndicator />
                 </StakingProvider>
               </TokenProvider>
-            </WalletProvider>
-          </ThemeProvider>
-        </ClerkProvider>
-      </body>
-    </html>
+            </DemoWalletProvider>
+          </DemoProvider>
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }

@@ -1,82 +1,154 @@
+"use client";
+
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useStaking } from '../hooks/useStaking';
 import { useWalletContext } from './WalletContext';
 import { StakingTier, UserStake, StakingStats } from '../types';
 
 interface StakingContextType {
-  userStake: UserStake | null;
   stakingTiers: StakingTier[];
-  stats: StakingStats | null;
+  userStakes: UserStake[];
+  stakingStats: StakingStats;
+  totalStaked: number;
   isLoading: boolean;
-  error: Error | null;
-  stakeTokens: (amount: string) => Promise<any>;
-  withdrawTokens: (amount: string) => Promise<any>;
-  claimRewards: () => Promise<any>;
-  exitStaking: () => Promise<any>;
-  refreshStakingInfo: () => Promise<void>;
+  stakeTokens: (amount: number, tierId: number) => Promise<boolean>;
+  unstakeTokens: (stakeId: number) => Promise<boolean>;
+  claimRewards: (stakeId: number) => Promise<boolean>;
+  refreshStakingData: () => Promise<void>;
 }
 
 const StakingContext = createContext<StakingContextType | undefined>(undefined);
 
-export function StakingProvider({ children }: { children: ReactNode }) {
-  const { isConnected } = useWalletContext();
-  const {
-    userStake,
-    stakingTiers,
-    stats,
-    isLoading,
-    error,
-    stakeTokens,
-    withdrawTokens,
-    claimRewards,
-    exitStaking,
-    fetchUserStake,
-    fetchStakingTiers,
-    fetchStakingStats,
-  } = useStaking();
+export const StakingProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const { account, chainId } = useWalletContext();
+  const stakingService = useStaking();
+  
+  const [stakingTiers, setStakingTiers] = useState<StakingTier[]>([]);
+  const [userStakes, setUserStakes] = useState<UserStake[]>([]);
+  const [stakingStats, setStakingStats] = useState<StakingStats>({
+    totalValueLocked: '0',
+    totalRewardsDistributed: '0',
+    activeStakers: 0,
+    averageStakingPeriod: 0,
+    topTier: {
+      id: 0,
+      name: 'Bronze',
+      minAmount: '0',
+      multiplier: '1',
+      period: '0',
+      totalStaked: '0',
+      apy: '0'
+    }
+  });
+  const [totalStaked, setTotalStaked] = useState<number>(0);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Refresh all staking information
-  const refreshStakingInfo = async () => {
-    if (!isConnected) return;
+  const loadStakingData = async () => {
+    if (!account) {
+      setUserStakes([]);
+      setTotalStaked(0);
+      return;
+    }
     
-    await Promise.all([
-      fetchUserStake(),
-      fetchStakingTiers(),
-      fetchStakingStats(),
-    ]);
+    try {
+      setIsLoading(true);
+      await stakingService.fetchStakingTiers();
+      const userStake = await stakingService.fetchUserStake(account);
+      const stats = await stakingService.fetchStakingStats();
+      
+      setStakingTiers(stakingService.stakingTiers);
+      setUserStakes(userStake ? [userStake] : []);
+      if (stats) setStakingStats(stats);
+      
+      // Calculate total staked
+      const total = userStake ? parseFloat(userStake.amount) : 0;
+      setTotalStaked(total);
+    } catch (error) {
+      console.error("Error loading staking data:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  // Refresh staking info when connection status changes
   useEffect(() => {
-    if (isConnected) {
-      refreshStakingInfo();
+    loadStakingData();
+  }, [account, chainId]);
+
+  const stakeTokens = async (amount: number, tierId: number): Promise<boolean> => {
+    if (!account) return false;
+    
+    try {
+      setIsLoading(true);
+      await stakingService.stakeTokens(amount.toString());
+      await loadStakingData();
+      return true;
+    } catch (error) {
+      console.error("Error staking tokens:", error);
+      return false;
+    } finally {
+      setIsLoading(false);
     }
-  }, [isConnected]);
+  };
+
+  const unstakeTokens = async (stakeId: number): Promise<boolean> => {
+    if (!account) return false;
+    
+    try {
+      setIsLoading(true);
+      await stakingService.withdrawTokens(stakeId.toString());
+      await loadStakingData();
+      return true;
+    } catch (error) {
+      console.error("Error unstaking tokens:", error);
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const claimRewards = async (stakeId: number): Promise<boolean> => {
+    if (!account) return false;
+    
+    try {
+      setIsLoading(true);
+      await stakingService.claimRewards();
+      await loadStakingData();
+      return true;
+    } catch (error) {
+      console.error("Error claiming rewards:", error);
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const refreshStakingData = async (): Promise<void> => {
+    await loadStakingData();
+  };
 
   return (
     <StakingContext.Provider
       value={{
-        userStake,
         stakingTiers,
-        stats,
+        userStakes,
+        stakingStats,
+        totalStaked,
         isLoading,
-        error,
         stakeTokens,
-        withdrawTokens,
+        unstakeTokens,
         claimRewards,
-        exitStaking,
-        refreshStakingInfo,
+        refreshStakingData
       }}
     >
       {children}
     </StakingContext.Provider>
   );
-}
+};
 
-export function useStakingContext() {
+export const useStakingContext = (): StakingContextType => {
   const context = useContext(StakingContext);
   if (context === undefined) {
     throw new Error('useStakingContext must be used within a StakingProvider');
   }
   return context;
-}
+};

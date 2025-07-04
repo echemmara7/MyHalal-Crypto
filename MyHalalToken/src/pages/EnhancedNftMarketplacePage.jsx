@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
+import web3Service from '../services/web3Service';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
 import { ShoppingCart, Search, Filter, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useToast } from '@/components/ui/use-toast';
-import NFTCard from '@/components/ui/nft-card';
-import WalletConnect from '@/components/ui/wallet-connect';
+import { useToast } from '../components/ui/use-toast';
+import NFTCard from '../components/ui/nft-card';
+import WalletConnect from '../components/ui/wallet-connect';
 
 // Enhanced NFT data with rarity
 const nfts = [
@@ -85,23 +86,76 @@ const EnhancedNftMarketplacePage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [displayedNfts, setDisplayedNfts] = useState([]);
   
-  // Simulate loading
+  // Fetch NFTs from blockchain
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-      setDisplayedNfts(nfts);
-    }, 1500);
+    const fetchNFTs = async () => {
+      setIsLoading(true);
+      try {
+        // In a real implementation, we would fetch NFTs from the blockchain
+        // const nftData = await web3Service.getNFTs();
+        // setDisplayedNfts(nftData);
+        
+        // For now, we'll use the mock data after a delay to simulate loading
+        setTimeout(() => {
+          setIsLoading(false);
+          setDisplayedNfts(nfts);
+        }, 1500);
+      } catch (error) {
+        console.error("Failed to fetch NFTs:", error);
+        toast({
+          title: "Error",
+          description: "Failed to load NFT data",
+          variant: "destructive",
+        });
+        setIsLoading(false);
+      }
+    };
     
-    return () => clearTimeout(timer);
+    fetchNFTs();
   }, []);
   
-  // Handle NFT purchase
-  const handlePurchase = (nft) => {
-    toast({
-      title: "Purchase Initiated",
-      description: `Proceeding to purchase ${nft.name}. Check your wallet for confirmation.`,
-      variant: "default",
-    });
+  // Check wallet connection status
+  useEffect(() => {
+    const checkWalletConnection = async () => {
+      if (web3Service.isConnected) {
+        // If wallet is connected, we could fetch user-specific NFT data
+        // such as owned NFTs or favorited NFTs
+      }
+    };
+    
+    checkWalletConnection();
+  }, [web3Service.isConnected]);
+  
+  // Handle NFT purchase with blockchain integration
+  const handlePurchase = async (nft) => {
+    if (!web3Service.isConnected) {
+      toast({
+        title: "Wallet Not Connected",
+        description: "Please connect your wallet to purchase NFTs",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    try {
+      // This would need to be implemented in web3Service
+      // For now we'll simulate the purchase
+      toast({
+        title: "Purchase Initiated",
+        description: `Proceeding to purchase ${nft.name}. Check your wallet for confirmation.`,
+        variant: "default",
+      });
+      
+      // In a real implementation, we would call something like:
+      // const tx = await web3Service.purchaseNFT(nft.id, nft.price);
+      // and then show the transaction hash in the toast
+    } catch (error) {
+      toast({
+        title: "Purchase Failed",
+        description: error.message || "Failed to complete purchase",
+        variant: "destructive",
+      });
+    }
   };
   
   // Filter NFTs based on search and category

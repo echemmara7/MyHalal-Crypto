@@ -1,15 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import web3Service from '../services/web3Service';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Layers, TrendingUp, Info } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import StakingPoolCard from '@/components/ui/staking-pool-card';
-import WalletConnect from '@/components/ui/wallet-connect';
-import PortfolioValue from '@/components/ui/portfolio-value';
-import TokenSwap from '@/components/ui/token-swap';
+import { Button } from '../components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import StakingPoolCard from '../components/ui/staking-pool-card';
+import WalletConnect from '../components/ui/wallet-connect';
+import PortfolioValue from '../components/ui/portfolio-value';
+import TokenSwap from '../components/ui/token-swap';
 
-const stakingPools = [
+// Default staking pools that will be replaced with blockchain data when available
+const defaultStakingPools = [
   {
     id: 'hlc-pool',
     name: 'HalalCoin (HLC) Staking',
@@ -44,6 +46,48 @@ const stakingPools = [
 
 const EnhancedStakingPage = () => {
   const [activeTab, setActiveTab] = useState('pools');
+  const [stakingPools, setStakingPools] = useState(defaultStakingPools);
+  const [userStakingInfo, setUserStakingInfo] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isStaking, setIsStaking] = useState(false);
+  const [isWithdrawing, setIsWithdrawing] = useState(false);
+  
+  // Fetch staking data from blockchain
+  useEffect(() => {
+    const fetchStakingData = async () => {
+      try {
+        if (web3Service.isConnected) {
+          // Get staking tiers from blockchain
+          const tiers = await web3Service.getStakingTiers();
+          if (tiers && tiers.length > 0) {
+            // Map blockchain data to UI format
+            const poolsFromBlockchain = tiers.map(tier => ({
+              id: `tier-${tier.id}`,
+              name: tier.name,
+              assetIcon: 'https://source.unsplash.com/random/40x40/?coin',
+              apy: `${(tier.multiplier / 100).toFixed(1)}%`,
+              duration: `${web3Service.formatDuration(tier.period)}`,
+              minStake: `${tier.minAmount} HLC`,
+              description: `Stake HLC tokens in the ${tier.name} tier to earn rewards. Current total staked: ${tier.totalStaked} HLC.`,
+              isHalal: true,
+              tier: tier
+            }));
+            setStakingPools(poolsFromBlockchain);
+          }
+          
+          // Get user staking info
+          const userInfo = await web3Service.getStakingInfo();
+          setUserStakingInfo(userInfo);
+        }
+      } catch (error) {
+        console.error("Failed to fetch staking data:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchStakingData();
+  }, [web3Service.isConnected, web3Service.account]);
 
   return (
     <div className="view-transition-fade">
@@ -135,61 +179,94 @@ const EnhancedStakingPage = () => {
               
               <div className="space-y-4">
                 <h2 className="text-2xl font-semibold">Active Stakes</h2>
-                <div className="bg-card p-6 rounded-xl glassmorphic-2025">
-                  <div className="flex justify-between items-center mb-4">
-                    <div>
-                      <h3 className="font-medium">HalalCoin (HLC)</h3>
-                      <p className="text-sm text-muted-foreground">Staked 30 days ago</p>
+                {isLoading ? (
+                  <div className="bg-card p-6 rounded-xl glassmorphic-2025 flex justify-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                  </div>
+                ) : userStakingInfo && parseFloat(userStakingInfo.staked) > 0 ? (
+                  <div className="bg-card p-6 rounded-xl glassmorphic-2025">
+                    <div className="flex justify-between items-center mb-4">
+                      <div>
+                        <h3 className="font-medium">HalalCoin (HLC)</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Staked {new Date(parseInt(userStakingInfo.stakingTimestamp) * 1000).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold">{userStakingInfo.staked} HLC</p>
+                        <p className="text-sm text-green-500">+{userStakingInfo.rewards} HLC earned</p>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <p className="font-bold">500 HLC</p>
-                      <p className="text-sm text-green-500">+12.5 HLC earned</p>
+                    
+                    {userStakingInfo.timeUntilWithdraw > 0 && (
+                      <>
+                        <div className="w-full bg-muted/30 h-2 rounded-full overflow-hidden">
+                          <motion.div 
+                            className="h-full bg-primary"
+                            initial={{ width: 0 }}
+                            animate={{ width: `${100 - (userStakingInfo.timeUntilWithdraw / 86400 / 90) * 100}%` }}
+                            transition={{ duration: 1 }}
+                          />
+                        </div>
+                        <div className="flex justify-between text-xs text-muted-foreground mt-1">
+                          <span>{Math.round(100 - (userStakingInfo.timeUntilWithdraw / 86400 / 90) * 100)}% complete</span>
+                          <span>{Math.ceil(userStakingInfo.timeUntilWithdraw / 86400)} days remaining</span>
+                        </div>
+                      </>
+                    )}
+                    
+                    <div className="mt-4 flex justify-end space-x-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={async () => {
+                          setIsWithdrawing(true);
+                          try {
+                            await web3Service.withdrawStakedTokens(userStakingInfo.staked);
+                            // Refresh data after withdrawal
+                            const updatedInfo = await web3Service.getStakingInfo();
+                            setUserStakingInfo(updatedInfo);
+                          } catch (error) {
+                            console.error("Withdrawal failed:", error);
+                          } finally {
+                            setIsWithdrawing(false);
+                          }
+                        }}
+                        disabled={isWithdrawing || parseInt(userStakingInfo.timeUntilWithdraw) > 0}
+                      >
+                        {isWithdrawing ? 'Processing...' : 'Withdraw'}
+                      </Button>
+                      <Button 
+                        variant="default" 
+                        size="sm"
+                        onClick={async () => {
+                          try {
+                            await web3Service.claimRewards();
+                            // Refresh data after claiming
+                            const updatedInfo = await web3Service.getStakingInfo();
+                            setUserStakingInfo(updatedInfo);
+                          } catch (error) {
+                            console.error("Claim failed:", error);
+                          }
+                        }}
+                        disabled={parseFloat(userStakingInfo.rewards) <= 0}
+                      >
+                        Claim Rewards
+                      </Button>
                     </div>
                   </div>
-                  <div className="w-full bg-muted/30 h-2 rounded-full overflow-hidden">
-                    <motion.div 
-                      className="h-full bg-primary"
-                      initial={{ width: 0 }}
-                      animate={{ width: '33%' }}
-                      transition={{ duration: 1 }}
-                    />
+                ) : (
+                  <div className="bg-card p-6 rounded-xl glassmorphic-2025 text-center">
+                    <p className="text-muted-foreground mb-4">You don't have any active stakes.</p>
+                    <Button 
+                      variant="default" 
+                      size="sm"
+                      onClick={() => setActiveTab('pools')}
+                    >
+                      Explore Staking Pools
+                    </Button>
                   </div>
-                  <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                    <span>33% complete</span>
-                    <span>60 days remaining</span>
-                  </div>
-                  <div className="mt-4 flex justify-end">
-                    <Button variant="outline" size="sm">Manage</Button>
-                  </div>
-                </div>
-                
-                <div className="bg-card p-6 rounded-xl glassmorphic-2025">
-                  <div className="flex justify-between items-center mb-4">
-                    <div>
-                      <h3 className="font-medium">SukukFund (SFB)</h3>
-                      <p className="text-sm text-muted-foreground">Staked 60 days ago</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold">25 SFB</p>
-                      <p className="text-sm text-green-500">+0.75 SFB earned</p>
-                    </div>
-                  </div>
-                  <div className="w-full bg-muted/30 h-2 rounded-full overflow-hidden">
-                    <motion.div 
-                      className="h-full bg-primary"
-                      initial={{ width: 0 }}
-                      animate={{ width: '67%' }}
-                      transition={{ duration: 1 }}
-                    />
-                  </div>
-                  <div className="flex justify-between text-xs text-muted-foreground mt-1">
-                    <span>67% complete</span>
-                    <span>30 days remaining</span>
-                  </div>
-                  <div className="mt-4 flex justify-end">
-                    <Button variant="outline" size="sm">Manage</Button>
-                  </div>
-                </div>
+                )}
               </div>
               
               <div className="space-y-4">

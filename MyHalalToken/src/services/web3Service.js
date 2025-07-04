@@ -5,15 +5,17 @@ import MyHalalTokenABI from '../contracts/MyHalalToken.json';
 import HalalComplianceABI from '../contracts/HalalCompliance.json';
 import HalalStakingABI from '../contracts/HalalStaking.json';
 import CoinbaseConnectorABI from '../contracts/CoinbaseConnector.json';
+import ZakatCalculatorABI from '../contracts/ZakatCalculator.json';
+import GovernanceTokenABI from '../contracts/GovernanceToken.json';
 
 // Contract addresses - these would be updated after deployment
 const CONTRACT_ADDRESSES = {
-  MyHalalToken: process.env.REACT_APP_TOKEN_ADDRESS || '',
-  HalalCompliance: process.env.REACT_APP_COMPLIANCE_ADDRESS || '',
-  HalalStaking: process.env.REACT_APP_STAKING_ADDRESS || '',
-  CoinbaseConnector: process.env.REACT_APP_CONNECTOR_ADDRESS || '',
-  ZakatCalculator: process.env.REACT_APP_ZAKAT_ADDRESS || '',
-  GovernanceToken: process.env.REACT_APP_GOVERNANCE_ADDRESS || ''
+  MyHalalToken: import.meta.env.VITE_TOKEN_ADDRESS || '',
+  HalalCompliance: import.meta.env.VITE_COMPLIANCE_ADDRESS || '',
+  HalalStaking: import.meta.env.VITE_STAKING_ADDRESS || '',
+  CoinbaseConnector: import.meta.env.VITE_CONNECTOR_ADDRESS || '',
+  ZakatCalculator: import.meta.env.VITE_ZAKAT_ADDRESS || '',
+  GovernanceToken: import.meta.env.VITE_GOVERNANCE_ADDRESS || ''
 };
 
 // Supported networks
@@ -21,7 +23,7 @@ const SUPPORTED_NETWORKS = {
   // Ethereum Mainnet
   1: {
     name: 'Ethereum Mainnet',
-    rpcUrl: 'https://mainnet.infura.io/v3/your-infura-key',
+    rpcUrl: `https://mainnet.infura.io/v3/${import.meta.env.VITE_INFURA_KEY}`,
     blockExplorer: 'https://etherscan.io'
   },
   // Base Mainnet
@@ -39,7 +41,7 @@ const SUPPORTED_NETWORKS = {
   // Sepolia Testnet
   11155111: {
     name: 'Sepolia',
-    rpcUrl: 'https://sepolia.infura.io/v3/your-infura-key',
+    rpcUrl: `https://sepolia.infura.io/v3/${import.meta.env.VITE_INFURA_KEY}`,
     blockExplorer: 'https://sepolia.etherscan.io'
   }
 };
@@ -178,20 +180,18 @@ class Web3Service {
     
     // Initialize Zakat calculator contract
     if (CONTRACT_ADDRESSES.ZakatCalculator) {
-      // Note: We'll need to create the ABI file for ZakatCalculator
       this.contracts.zakat = new ethers.Contract(
         CONTRACT_ADDRESSES.ZakatCalculator,
-        [], // Will be populated when ABI is available
+        ZakatCalculatorABI.abi,
         connection
       );
     }
     
     // Initialize Governance token contract
     if (CONTRACT_ADDRESSES.GovernanceToken) {
-      // Note: We'll need to create the ABI file for GovernanceToken
       this.contracts.governance = new ethers.Contract(
         CONTRACT_ADDRESSES.GovernanceToken,
-        [], // Will be populated when ABI is available
+        GovernanceTokenABI.abi,
         connection
       );
     }

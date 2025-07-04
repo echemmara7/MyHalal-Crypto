@@ -42,7 +42,7 @@ import CookiePolicyPage from '@/pages/legal/CookiePolicyPage';
 import DisclaimerPage from '@/pages/legal/DisclaimerPage';
 import { ThemeProvider } from '@/components/theme-provider';
 
-const PUBLISHABLE_KEY = "pk_test_cmVmaW5lZC1nbGlkZXItNi5jbGVyay5hY2NvdW50cy5kZXYk";
+const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || "pk_test_cmVmaW5lZC1nbGlkZXItNi5jbGVyay5hY2NvdW50cy5kZXYk";
 
 if (!PUBLISHABLE_KEY) {
   throw new Error("Missing Publishable Key from App.jsx");

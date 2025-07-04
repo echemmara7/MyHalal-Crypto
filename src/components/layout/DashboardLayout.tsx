@@ -2,7 +2,7 @@ import React, { ReactNode } from 'react';
 import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
 import { Footer } from './Footer';
-import { WalletConnect } from '../ui/wallet-connect';
+import { UserProfileWidget } from './UserProfileWidget';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -10,16 +10,12 @@ interface DashboardLayoutProps {
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Navbar />
       <div className="flex">
         <Sidebar />
-        <main className="flex-1 p-6 md:p-8 pt-20 md:ml-64">
+        <main className="flex-1 p-4 md:p-6 lg:p-8 pt-20 md:ml-64">
           <div className="max-w-7xl mx-auto">
-            <div className="flex justify-between items-center mb-8">
-              <h1 className="text-3xl font-bold">Dashboard</h1>
-              <WalletConnect />
-            </div>
             {children}
           </div>
           <Footer className="mt-12" />

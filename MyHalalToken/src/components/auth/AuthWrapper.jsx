@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth, useUser } from '@clerk/clerk-react';
 import { useNavigate } from 'react-router-dom';
 import { requiresAuth } from '../../middleware';
 import { isAuthenticated } from '../../utils/authFallback';
+import web3Service from '../../services/web3Service';
 
 /**
  * A component that handles authentication logic for routes
@@ -13,6 +14,8 @@ const AuthWrapper = ({ children }) => {
   const navigate = useNavigate();
   const currentPath = window.location.pathname;
   const [authChecked, setAuthChecked] = useState(false);
+  
+  const { isLoaded: userLoaded, user } = useUser();
   
   useEffect(() => {
     // If Clerk auth is loaded, we can proceed with its result
@@ -31,6 +34,39 @@ const AuthWrapper = ({ children }) => {
     
     return () => clearTimeout(timer);
   }, [isLoaded]);
+  
+  // Link wallet with user account when both are available
+  useEffect(() => {
+    const linkWalletToUser = async () => {
+      if (userLoaded && user && web3Service.isConnected && web3Service.account) {
+        try {
+          // In a real implementation, we would call an API to link the wallet
+          // For now, we'll just log it
+          console.log(`Linking wallet ${web3Service.account} to user ${user.id}`);
+          
+          // Example of how this would work with a real API:
+          // const response = await fetch('/api/link-wallet', {
+          //   method: 'POST',
+          //   headers: {
+          //     'Content-Type': 'application/json',
+          //     'Authorization': `Bearer ${await user.getToken()}`
+          //   },
+          //   body: JSON.stringify({
+          //     walletAddress: web3Service.account
+          //   })
+          // });
+          // 
+          // if (!response.ok) {
+          //   throw new Error('Failed to link wallet');
+          // }
+        } catch (error) {
+          console.error("Failed to link wallet to user:", error);
+        }
+      }
+    };
+    
+    linkWalletToUser();
+  }, [userLoaded, user, web3Service.isConnected, web3Service.account]);
   
   // Wait for auth check
   if (!authChecked) {

@@ -14,12 +14,12 @@ import {
 import { SUPPORTED_NETWORKS } from '../../config/networks';
 
 export function WalletConnect() {
-  const { wallet, isConnecting, isConnected, connect, disconnect, switchNetwork } = useWalletContext();
+  const { account, chainId, isConnecting, isConnected, connectWallet, disconnectWallet, switchNetwork } = useWalletContext();
 
   // Handle connect click
   const handleConnect = async () => {
     try {
-      await connect();
+      await connectWallet();
     } catch (error) {
       console.error('Failed to connect wallet:', error);
     }
@@ -27,7 +27,7 @@ export function WalletConnect() {
 
   // Handle disconnect click
   const handleDisconnect = () => {
-    disconnect();
+    disconnectWallet();
   };
 
   // Handle network switch
@@ -50,9 +50,9 @@ export function WalletConnect() {
   }
 
   // If connected
-  if (isConnected) {
-    const networkName = wallet.chainId && SUPPORTED_NETWORKS[wallet.chainId]
-      ? SUPPORTED_NETWORKS[wallet.chainId].name
+  if (isConnected && account) {
+    const networkName = chainId && typeof chainId === 'number' && Object.prototype.hasOwnProperty.call(SUPPORTED_NETWORKS, chainId)
+      ? SUPPORTED_NETWORKS[chainId as keyof typeof SUPPORTED_NETWORKS].name
       : 'Unknown Network';
 
     return (
@@ -71,7 +71,7 @@ export function WalletConnect() {
               <DropdownMenuItem
                 key={chainId}
                 onClick={() => handleSwitchNetwork(Number(chainId))}
-                className={Number(chainId) === wallet.chainId ? 'bg-secondary' : ''}
+                className={Number(chainId) === (chainId || 0) ? 'bg-secondary' : ''}
               >
                 {network.name}
               </DropdownMenuItem>
@@ -82,18 +82,18 @@ export function WalletConnect() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button>
-              {wallet.address ? `${wallet.address.slice(0, 6)}...${wallet.address.slice(-4)}` : 'Connected'}
+              {account ? `${account.slice(0, 6)}...${account.slice(-4)}` : 'Connected'}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Wallet</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => navigator.clipboard.writeText(wallet.address || '')}>
+            <DropdownMenuItem onClick={() => navigator.clipboard.writeText(account || '')}>
               Copy Address
             </DropdownMenuItem>
             <DropdownMenuItem>
               <a
-                href={`${SUPPORTED_NETWORKS[wallet.chainId]?.blockExplorer}/address/${wallet.address}`}
+                href={chainId && typeof chainId === 'number' ? `${(SUPPORTED_NETWORKS[chainId as keyof typeof SUPPORTED_NETWORKS] || {blockExplorer: '#'}).blockExplorer}/address/${account}` : '#'}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full"
