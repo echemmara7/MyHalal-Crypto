@@ -5,7 +5,7 @@ import { useUser } from '@clerk/nextjs';
 import { UserProfile } from '@clerk/nextjs';
 
 export default function ProfilePage() {
-  const { isSignedIn, user } = useUser();
+  const { isSignedIn } = useUser();
 
   if (!isSignedIn) {
     return (

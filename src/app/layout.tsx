@@ -6,7 +6,6 @@ import { DemoProvider } from '../contexts/DemoContext';
 import { DemoWalletProvider } from '../contexts/DemoWalletContext';
 import { TokenProvider } from '../contexts/DemoTokenContext';
 import { StakingProvider } from '../contexts/DemoStakingContext';
-import { Walkthrough } from '../components/shared/Walkthrough';
 import { DemoModeIndicator } from '../components/shared/DemoModeIndicator';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -30,7 +29,6 @@ export default function RootLayout({
               <TokenProvider>
                 <StakingProvider>
                   {children}
-                  <Walkthrough />
                   <DemoModeIndicator />
                 </StakingProvider>
               </TokenProvider>

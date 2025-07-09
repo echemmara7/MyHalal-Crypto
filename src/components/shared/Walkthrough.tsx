@@ -1,19 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import { useDemoContext, WalkthroughStep } from '../../contexts/DemoContext';
+import { useDemoContext } from '../../contexts/DemoContext';
 import { X, ChevronLeft, ChevronRight, HelpCircle } from 'lucide-react';
 
-export function Walkthrough() {
   const { 
-    isWalkthroughActive, 
     currentStep, 
     walkthroughSteps, 
     currentStepData,
     nextStep, 
     prevStep, 
-    stopWalkthrough,
-    startWalkthrough
   } = useDemoContext();
   
   const [targetElement, setTargetElement] = useState<HTMLElement | null>(null);
@@ -21,7 +17,6 @@ export function Walkthrough() {
   
   // Find and highlight the target element
   useEffect(() => {
-    if (isWalkthroughActive && currentStepData) {
       const element = document.querySelector(currentStepData.target) as HTMLElement;
       
       if (element) {
@@ -86,13 +81,10 @@ export function Walkthrough() {
         targetElement.classList.remove('walkthrough-highlight');
       }
     };
-  }, [isWalkthroughActive, currentStepData, currentStep]);
   
   // If walkthrough is not active, render the help button
-  if (!isWalkthroughActive) {
     return (
       <button
-        onClick={() => startWalkthrough()}
         className="fixed bottom-6 right-6 bg-green-600 text-white rounded-full p-3 shadow-lg hover:bg-green-700 transition-colors z-50"
         aria-label="Start walkthrough"
       >
@@ -109,7 +101,6 @@ export function Walkthrough() {
   return (
     <>
       {/* Overlay */}
-      <div className="fixed inset-0 bg-black bg-opacity-50 z-40" onClick={stopWalkthrough} />
       
       {/* Tooltip */}
       <div
@@ -121,7 +112,6 @@ export function Walkthrough() {
       >
         {/* Close button */}
         <button
-          onClick={stopWalkthrough}
           className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
           aria-label="Close walkthrough"
         >

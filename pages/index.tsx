@@ -1,3 +1,4 @@
+
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { 
@@ -51,7 +52,7 @@ export default function Home() {
         <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8 text-center">
           <h1 className="text-3xl font-bold mb-4">Welcome to MyHalal Crypto</h1>
           <p className="text-gray-500 dark:text-gray-400 mb-8">
-            The world's first fully Shariah-compliant cryptocurrency platform.
+            The world&apos;s first fully Shariah-compliant cryptocurrency platform.
           </p>
           
           <SignedOut>

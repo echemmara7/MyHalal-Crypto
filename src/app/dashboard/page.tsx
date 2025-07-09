@@ -3,7 +3,6 @@
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDemoWalletContext } from '../../contexts/DemoWalletContext';
-import { useDemoContext } from '../../contexts/DemoContext';
 import { DashboardOverview } from '../../features/dashboard/components/DashboardOverview';
 import { TokenList } from '../../features/dashboard/components/TokenList';
 import { NewsFeed } from '../../features/dashboard/components/NewsFeed';
@@ -100,27 +99,12 @@ const mockNews = [
 export default function Dashboard() {
   const router = useRouter();
   const { isConnected, account, isDemoMode } = useDemoWalletContext();
-  const { startWalkthrough } = useDemoContext();
 
   useEffect(() => {
     if (!isConnected) {
       router.push('/');
     }
-    
-    // Show walkthrough on first login for demo users
-    if (isDemoMode) {
-      const hasSeenWalkthrough = localStorage.getItem('myhalal_seen_walkthrough');
-      if (!hasSeenWalkthrough) {
-        // Short delay to ensure components are mounted
-        const timer = setTimeout(() => {
-          startWalkthrough('dashboard');
-          localStorage.setItem('myhalal_seen_walkthrough', 'true');
-        }, 1000);
-        
-        return () => clearTimeout(timer);
-      }
-    }
-  }, [isConnected, router, isDemoMode, startWalkthrough]);
+  }, [isConnected, router, isDemoMode]);
 
   if (!isConnected || !account) {
     return null;

@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { Button } from '../ui/button';
 import { ThemeToggle } from '../ui/theme-toggle';
 import { Logo } from '../ui/logo';
-import { Menu, X, Bell } from 'lucide-react';
+import { Menu, Bell } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
 import { MobileNav } from './MobileNav';
 import { UserProfile } from '../auth/UserProfile';
@@ -12,7 +12,6 @@ import { useDemoWalletContext } from '../../contexts/DemoWalletContext';
 
 export function Navbar() {
   const pathname = usePathname();
-  const { isConnected } = useDemoWalletContext();
   const [isScrolled, setIsScrolled] = React.useState(false);
 
   // Update scroll state
@@ -71,8 +70,7 @@ export function Navbar() {
                     : 'text-muted-foreground'
                 }`}
               >
-                {item.name}
-              </Link>
+z              </Link>
             ))}
           </nav>
         </div>

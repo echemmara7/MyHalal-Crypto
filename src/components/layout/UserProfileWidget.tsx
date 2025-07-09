@@ -16,7 +16,6 @@ import { useDemoContext } from '../../contexts/DemoContext';
 
 export function UserProfileWidget() {
   const { account, isConnected, disconnectWallet, isDemoMode } = useDemoWalletContext();
-  const { startWalkthrough } = useDemoContext();
   
   const copyAddress = () => {
     if (account) {
@@ -72,9 +71,7 @@ export function UserProfileWidget() {
         )}
         <DropdownMenuSeparator />
         {isDemoMode && (
-          <DropdownMenuItem onClick={() => startWalkthrough()} className="cursor-pointer">
             <HelpCircle className="mr-2 h-4 w-4" />
-            <span>Start Walkthrough</span>
           </DropdownMenuItem>
         )}
         <DropdownMenuItem asChild>

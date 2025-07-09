@@ -1,16 +1,25 @@
 import { useState, useCallback } from 'react';
 import { ethers } from 'ethers';
-import { useContract } from './useContract';
+import { useNamedContract } from './useContract';
 import { TokenInfo } from '../types';
 import { useDemoWalletContext } from '../contexts/DemoWalletContext';
 import { demoService } from '../services/demoService';
 
 export function useTokenBalance() {
-  const { account, provider, isDemoMode } = useDemoWalletContext();
+  const { account, provider, isDemoMode, chainId } = useDemoWalletContext();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   
-  const myHalalTokenContract = useContract('MyHalalToken');
+  // Use the useNamedContract hook instead of useContract for contract name
+  const myHalalTokenContract = useNamedContract(
+    'MyHalalToken',
+    isDemoMode
+      ? 1
+      : [1, 8453, 84531, 11155111].includes(chainId ?? 0)
+      ? (chainId as 1 | 8453 | 84531 | 11155111)
+      : 1, // Use chainId 1 (Ethereum) as fallback
+    provider
+  );
 
   const getTokenInfo = useCallback(async (address: string): Promise<TokenInfo> => {
     setIsLoading(true);

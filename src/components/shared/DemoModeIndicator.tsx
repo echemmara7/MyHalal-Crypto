@@ -5,7 +5,6 @@ import { useDemoContext } from '../../contexts/DemoContext';
 import { AlertTriangle } from 'lucide-react';
 
 export function DemoModeIndicator() {
-  const { isDemoMode, demoModeType, startWalkthrough } = useDemoContext();
   
   if (!isDemoMode) {
     return null;
@@ -23,10 +22,8 @@ export function DemoModeIndicator() {
         
         <div className="flex items-center space-x-4">
           <button
-            onClick={() => startWalkthrough()}
             className="text-sm text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300"
           >
-            Start Walkthrough
           </button>
           
           <span className="text-xs text-amber-600 dark:text-amber-400">

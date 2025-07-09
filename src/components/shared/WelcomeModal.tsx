@@ -7,7 +7,7 @@ import { X } from 'lucide-react';
 
 export function WelcomeModal() {
   const [isOpen, setIsOpen] = useState(false);
-  const { isDemoMode, demoModeType, startWalkthrough } = useDemoContext();
+  const { isDemoMode, demoModeType } = useDemoContext();
   const { account } = useDemoWalletContext();
   
   useEffect(() => {
@@ -23,11 +23,6 @@ export function WelcomeModal() {
   const handleClose = () => {
     setIsOpen(false);
     localStorage.setItem('myhalal_seen_welcome', 'true');
-  };
-  
-  const handleStartWalkthrough = () => {
-    handleClose();
-    startWalkthrough();
   };
   
   if (!isOpen) {
@@ -63,7 +58,7 @@ export function WelcomeModal() {
         {/* Content */}
         <div className="space-y-4 mb-6">
           <p>
-            This is a simulated environment where you can explore the platform's features without connecting a real wallet or making actual transactions.
+            This is a simulated environment where you can explore the platform&apos;s features without connecting a real wallet or making actual transactions.
           </p>
           
           <div className="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-lg">
@@ -75,13 +70,6 @@ export function WelcomeModal() {
         
         {/* Actions */}
         <div className="flex flex-col space-y-3">
-          <button
-            onClick={handleStartWalkthrough}
-            className="w-full py-2 px-4 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors"
-          >
-            Start Guided Walkthrough
-          </button>
-          
           <button
             onClick={handleClose}
             className="w-full py-2 px-4 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-800 dark:text-white font-medium rounded-lg transition-colors"

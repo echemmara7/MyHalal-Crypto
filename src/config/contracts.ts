@@ -53,8 +53,15 @@ export const CONTRACT_ADDRESSES: {
   },
 };
 
+import { DEMO_CONTRACT_ADDRESSES } from './demoContracts';
+
 // Get contract address for current chain
 export function getContractAddress(contractName: keyof typeof CONTRACT_ADDRESSES, chainId: SupportedChainId): string {
+  // For demo mode or development, use mock addresses
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true' || process.env.NODE_ENV === 'development') {
+    return DEMO_CONTRACT_ADDRESSES[contractName] || '';
+  }
+  
   const addresses = CONTRACT_ADDRESSES[contractName];
   return addresses?.[chainId] || '';
 }

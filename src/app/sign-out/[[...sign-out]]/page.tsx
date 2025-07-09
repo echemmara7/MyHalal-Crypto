@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { SignOutButton } from "@clerk/nextjs";
 
 export default function SignOutPage() {
@@ -20,12 +21,11 @@ export default function SignOutPage() {
             </button>
           </SignOutButton>
           
-          <a 
-            href="/"
-            className="w-full py-3 px-4 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-white font-medium rounded-lg transition-colors text-center"
-          >
-            Cancel
-          </a>
+          <Link href="/">
+            <button className="w-full py-3 px-4 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-800 dark:text-white font-medium rounded-lg transition-colors">
+              Cancel
+            </button>
+          </Link>
         </div>
       </div>
     </div>

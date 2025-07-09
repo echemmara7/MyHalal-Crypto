@@ -23,7 +23,7 @@ export function DemoLoginForm() {
       if (!success) {
         setError('Invalid demo credentials. Please try again.');
       }
-    } catch (err) {
+    } catch {
       setError('An error occurred. Please try again.');
     } finally {
       setIsLoading(false);
@@ -36,7 +36,7 @@ export function DemoLoginForm() {
     
     try {
       await connectGuestWallet();
-    } catch (err) {
+    } catch {
       setError('An error occurred. Please try again.');
     } finally {
       setIsLoading(false);

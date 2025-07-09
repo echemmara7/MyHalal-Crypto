@@ -19,7 +19,6 @@ export function UserProfile() {
   const { user, isSignedIn } = useUser();
   const { signOut } = useClerk();
   const { account, isConnected, disconnectWallet, isDemoMode } = useDemoWalletContext();
-  const { startWalkthrough } = useDemoContext();
   
   const copyAddress = () => {
     if (account) {
@@ -110,9 +109,7 @@ export function UserProfile() {
         )}
         
         {isDemoMode && (
-          <DropdownMenuItem onClick={() => startWalkthrough()} className="cursor-pointer">
             <HelpCircle className="mr-2 h-4 w-4" />
-            <span>Start Walkthrough</span>
           </DropdownMenuItem>
         )}
         

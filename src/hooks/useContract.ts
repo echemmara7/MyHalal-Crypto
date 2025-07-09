@@ -23,12 +23,12 @@ export type ContractName =
 
 // ABI mapping
 const contractABIs = {
-  MyHalalToken: MyHalalTokenABI,
-  HalalCompliance: HalalComplianceABI,
-  HalalStaking: HalalStakingABI,
-  CoinbaseConnector: CoinbaseConnectorABI,
-  ZakatCalculator: ZakatCalculatorABI,
-  GovernanceToken: GovernanceTokenABI,
+  MyHalalToken: MyHalalTokenABI.abi,
+  HalalCompliance: HalalComplianceABI.abi,
+  HalalStaking: HalalStakingABI.abi,
+  CoinbaseConnector: CoinbaseConnectorABI.abi,
+  ZakatCalculator: ZakatCalculatorABI.abi,
+  GovernanceToken: GovernanceTokenABI.abi,
 };
 
 /**

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button } from './button';
 import { useWalletContext } from '../../contexts/WalletContext';
-import { WalletStatus } from '../../types';
+// Removed unused import WalletStatus
 import { Loader2, ChevronDown } from 'lucide-react';
 import {
   DropdownMenu,

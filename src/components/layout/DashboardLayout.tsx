@@ -2,7 +2,7 @@ import React, { ReactNode } from 'react';
 import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
 import { Footer } from './Footer';
-import { UserProfileWidget } from './UserProfileWidget';
+// Removed unused import UserProfileWidget
 
 interface DashboardLayoutProps {
   children: ReactNode;

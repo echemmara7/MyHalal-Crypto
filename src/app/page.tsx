@@ -2,7 +2,6 @@
 
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { useAuth } from '@clerk/nextjs';
 import { useDemoWalletContext } from '../contexts/DemoWalletContext';
 import { DemoLoginForm } from '../components/auth/DemoLoginForm';
@@ -41,7 +40,7 @@ export default function HomePage() {
           <div className="space-y-6">
             <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
               <p className="text-sm">
-                Access the world's first fully Shariah-compliant cryptocurrency platform.
+                Access the world&apos;s first fully Shariah-compliant cryptocurrency platform.
               </p>
             </div>
             
