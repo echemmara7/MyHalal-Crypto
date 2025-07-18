@@ -1,3 +1,5 @@
+"use client";
+
 import React from 'react';
 
 export type DemoContextType = {
@@ -7,6 +9,11 @@ export type DemoContextType = {
   setDemoModeType: React.Dispatch<React.SetStateAction<string>>;
   setIsDemoMode: React.Dispatch<React.SetStateAction<boolean>>;
   setDemoModeTypeAndIsDemoMode: (type: string) => void;
+};
+
+export const DEMO_CREDENTIALS = {
+  username: "demo",
+  password: "demo123"
 };
 
 const DemoContext = React.createContext<DemoContextType | undefined>(undefined);
@@ -37,3 +44,4 @@ export const useDemoContext = (): DemoContextType => {
   }
   return context;
 };
+AZ zone p0
