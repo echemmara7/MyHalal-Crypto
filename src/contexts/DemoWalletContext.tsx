@@ -4,29 +4,24 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { ethers } from 'ethers';
 import { WalletInfo, ChainConfig } from '../types';
 import { supportedChains } from '../config/networks';
-import { useDemoContext } from './DemoContext';
-import { demoService } from '../services/demoService';
 
-// Extend the WalletContextType to include demo-specific properties
-interface DemoWalletContextType {
+// Extend the WalletContextType without demo-specific properties
+interface WalletContextType {
   account: string | null;
   chainId: number | null;
   balance: string;
   isConnecting: boolean;
   isConnected: boolean;
-  isDemoMode: boolean;
   connectWallet: () => Promise<boolean>;
-  connectDemoWallet: (username?: string, password?: string) => Promise<boolean>;
-  connectGuestWallet: () => Promise<boolean>;
   disconnectWallet: () => void;
   switchNetwork: (chainId: number) => Promise<boolean>;
   provider: ethers.BrowserProvider | null;
   signer: ethers.JsonRpcSigner | null;
 }
 
-const DemoWalletContext = createContext<DemoWalletContextType | undefined>(undefined);
+const WalletContext = createContext<WalletContextType | undefined>(undefined);
 
-export const DemoWalletProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [account, setAccount] = useState<string | null>(null);
   const [chainId, setChainId] = useState<number | null>(null);
   const [balance, setBalance] = useState<string>('0');
@@ -34,39 +29,21 @@ export const DemoWalletProvider: React.FC<{ children: ReactNode }> = ({ children
   const [isConnected, setIsConnected] = useState<boolean>(false);
   const [provider, setProvider] = useState<ethers.BrowserProvider | null>(null);
   const [signer, setSigner] = useState<ethers.JsonRpcSigner | null>(null);
-  
-  // Get demo context
-  const { isDemoMode, demoModeType, activateDemo, deactivateDemo } = useDemoContext();
 
   // Check if wallet is already connected
   useEffect(() => {
     const checkConnection = async () => {
-      // Check for demo mode in localStorage
-      const savedDemoMode = localStorage.getItem('myhalal_demo_mode');
-      const savedDemoType = localStorage.getItem('myhalal_demo_type');
-      
-      if (savedDemoMode === 'true') {
-        // Restore demo session
-        const demoUser = demoService.getUserData();
-        setAccount(demoUser.address);
-        setChainId(demoUser.chainId);
-        setBalance(demoUser.balance);
-        setIsConnected(true);
-        return;
-      }
-      
-      // Check for real wallet connection
       if (typeof window !== 'undefined' && window.ethereum) {
         try {
           const ethProvider = new ethers.BrowserProvider(window.ethereum);
           const accounts = await ethProvider.listAccounts();
-          
+
           if (accounts.length > 0) {
             const ethSigner = await ethProvider.getSigner();
             const network = await ethProvider.getNetwork();
-            const ethBalance = await ethProvider.getBalance(accounts[0].address);
-            
-            setAccount(accounts[0].address);
+            const ethBalance = await ethProvider.getBalance(accounts[0]);
+
+            setAccount(accounts[0]);
             setChainId(Number(network.chainId));
             setBalance(ethers.formatEther(ethBalance));
             setProvider(ethProvider);
@@ -78,13 +55,13 @@ export const DemoWalletProvider: React.FC<{ children: ReactNode }> = ({ children
         }
       }
     };
-    
+
     checkConnection();
   }, []);
 
-  // Listen for account changes (only for real wallet)
+  // Listen for account changes
   useEffect(() => {
-    if (!isDemoMode && typeof window !== 'undefined' && window.ethereum) {
+    if (typeof window !== 'undefined' && window.ethereum) {
       const handleAccountsChanged = async (accounts: string[]) => {
         if (accounts.length === 0) {
           // User disconnected
@@ -107,15 +84,15 @@ export const DemoWalletProvider: React.FC<{ children: ReactNode }> = ({ children
       const handleChainChanged = async (chainIdHex: string) => {
         const newChainId = parseInt(chainIdHex, 16);
         setChainId(newChainId);
-        
+
         // Refresh provider and signer on chain change
         if (window.ethereum && account) {
           const ethProvider = new ethers.BrowserProvider(window.ethereum);
           setProvider(ethProvider);
-          
+
           const ethSigner = await ethProvider.getSigner();
           setSigner(ethSigner);
-          
+
           const ethBalance = await ethProvider.getBalance(account);
           setBalance(ethers.formatEther(ethBalance));
         }
@@ -129,7 +106,7 @@ export const DemoWalletProvider: React.FC<{ children: ReactNode }> = ({ children
         window.ethereum.removeListener('chainChanged', handleChainChanged);
       };
     }
-  }, [account, provider, isDemoMode]);
+  }, [account, provider]);
 
   // Connect real wallet
   const connectWallet = async (): Promise<boolean> => {
@@ -140,89 +117,28 @@ export const DemoWalletProvider: React.FC<{ children: ReactNode }> = ({ children
 
     try {
       setIsConnecting(true);
-      
+
       const ethProvider = new ethers.BrowserProvider(window.ethereum);
       const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-      
+
       if (accounts.length === 0) {
         return false;
       }
-      
+
       const ethSigner = await ethProvider.getSigner();
       const network = await ethProvider.getNetwork();
       const ethBalance = await ethProvider.getBalance(accounts[0]);
-      
+
       setAccount(accounts[0]);
       setChainId(Number(network.chainId));
       setBalance(ethers.formatEther(ethBalance));
       setProvider(ethProvider);
       setSigner(ethSigner);
       setIsConnected(true);
-      
-      // Deactivate demo mode if active
-      if (isDemoMode) {
-        deactivateDemo();
-      }
-      
+
       return true;
     } catch (error) {
       console.error("Error connecting wallet:", error);
-      return false;
-    } finally {
-      setIsConnecting(false);
-    }
-  };
-
-  // Connect demo wallet with credentials
-  const connectDemoWallet = async (username?: string, password?: string): Promise<boolean> => {
-    try {
-      setIsConnecting(true);
-      
-      // Activate demo mode with credentials
-      const success = activateDemo('credentials', username, password);
-      
-      if (!success) {
-        return false;
-      }
-      
-      // Set demo wallet data
-      const demoUser = demoService.getUserData();
-      setAccount(demoUser.address);
-      setChainId(demoUser.chainId);
-      setBalance(demoUser.balance);
-      setProvider(null);
-      setSigner(null);
-      setIsConnected(true);
-      
-      return true;
-    } catch (error) {
-      console.error("Error connecting demo wallet:", error);
-      return false;
-    } finally {
-      setIsConnecting(false);
-    }
-  };
-
-  // Connect as guest
-  const connectGuestWallet = async (): Promise<boolean> => {
-    try {
-      setIsConnecting(true);
-      
-      // Activate demo mode as guest
-      activateDemo('guest');
-      
-      // Set demo wallet data
-      const demoUser = demoService.getUserData();
-      setAccount(demoUser.address);
-      setChainId(demoUser.chainId);
-      setBalance(demoUser.balance);
-      setProvider(null);
-      setSigner(null);
-      setIsConnected(true);
-      
-      return true;
-    } catch (error) {
-      console.error("Error connecting guest wallet:", error);
       return false;
     } finally {
       setIsConnecting(false);
@@ -237,26 +153,15 @@ export const DemoWalletProvider: React.FC<{ children: ReactNode }> = ({ children
     setProvider(null);
     setSigner(null);
     setIsConnected(false);
-    
-    // Deactivate demo mode if active
-    if (isDemoMode) {
-      deactivateDemo();
-    }
   };
 
-  // Switch network (only works for real wallet)
+  // Switch network
   const switchNetwork = async (targetChainId: number): Promise<boolean> => {
-    if (isDemoMode) {
-      // In demo mode, just update the chainId
-      setChainId(targetChainId);
-      return true;
-    }
-    
     if (!window.ethereum) return false;
-    
+
     const chain = supportedChains.find(c => c.chainId === targetChainId);
     if (!chain) return false;
-    
+
     try {
       await window.ethereum.request({
         method: 'wallet_switchEthereumChain',
@@ -295,17 +200,14 @@ export const DemoWalletProvider: React.FC<{ children: ReactNode }> = ({ children
   };
 
   return (
-    <DemoWalletContext.Provider
+    <WalletContext.Provider
       value={{
         account,
         chainId,
         balance,
         isConnecting,
         isConnected,
-        isDemoMode,
         connectWallet,
-        connectDemoWallet,
-        connectGuestWallet,
         disconnectWallet,
         switchNetwork,
         provider,
@@ -313,14 +215,14 @@ export const DemoWalletProvider: React.FC<{ children: ReactNode }> = ({ children
       }}
     >
       {children}
-    </DemoWalletContext.Provider>
+    </WalletContext.Provider>
   );
 };
 
-export const useDemoWalletContext = (): DemoWalletContextType => {
-  const context = useContext(DemoWalletContext);
+export const useWalletContext = (): WalletContextType => {
+  const context = useContext(WalletContext);
   if (context === undefined) {
-    throw new Error('useDemoWalletContext must be used within a DemoWalletProvider');
+    throw new Error('useWalletContext must be used within a WalletProvider');
   }
   return context;
 };

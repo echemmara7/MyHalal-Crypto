@@ -99,13 +99,20 @@ if (!options.skipBuild) {
   exec('npm run build');
 }
 
-// Commit
+// Commit - stagger commit changes
 if (!options.skipCommit) {
-  const hasChanges = exec('git status --porcelain', true)?.trim();
-  if (hasChanges) {
-    log(`Committing: '${commitMessage}'`, '📝');
-    exec('git add .');
-    exec(`git commit -m "${commitMessage}"`);
+  const statusOutput = exec('git status --porcelain', true);
+  const changedFiles = statusOutput ? statusOutput.trim().split('\n').filter(line => line) : [];
+  if (changedFiles.length > 0) {
+    log(`Found ${changedFiles.length} changed files. Committing individually...`, '📝');
+    for (const line of changedFiles) {
+      // line format: XY filename, e.g. " M src/index.js"
+      const filePath = line.slice(3).trim();
+      log(`Committing file: ${filePath}`, '📝');
+      exec(`git add "${filePath}"`);
+      const commitMsg = `${commitMessage} - ${filePath}`;
+      exec(`git commit -m "${commitMsg}"`);
+    }
   } else {
     log('No changes to commit', '⚠️');
   }
@@ -116,6 +123,10 @@ if (!options.skipTag && newVersion) {
   log(`Creating tag: ${newVersion}`, '🏷️');
   exec(`git tag -a ${newVersion} -m "Release ${newVersion}"`, true);
 }
+
+// Pull before push
+log('Pulling latest changes from remote...', '⬇️');
+exec(`git pull origin ${config.branch}`, true);
 
 // Push
 if (!options.skipPush) {

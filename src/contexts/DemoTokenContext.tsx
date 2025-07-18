@@ -1,7 +1,7 @@
-"use client";
+l"use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { useDemoWalletContext } from './DemoWalletContext';
+import { useWalletContext as useDemoWalletContext } from './DemoWalletContext';
 import { useTokenBalance } from '../hooks/useDemoTokenBalance';
 import { TokenInfo } from '../types';
 import { demoService } from '../services/demoService';

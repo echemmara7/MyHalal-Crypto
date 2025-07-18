@@ -4,7 +4,6 @@ import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@clerk/nextjs';
 import { useDemoWalletContext } from '../contexts/DemoWalletContext';
-import { DemoLoginForm } from '../components/auth/DemoLoginForm';
 import { AuthHeader } from '../components/layout/AuthHeader';
 
 export default function HomePage() {
@@ -56,8 +55,6 @@ export default function HomePage() {
             </div>
           </div>
           
-          {/* Demo Login Form */}
-          <DemoLoginForm />
         </div>
       </main>
     </div>

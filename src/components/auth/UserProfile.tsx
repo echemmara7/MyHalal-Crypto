@@ -13,8 +13,6 @@ import {
   DropdownMenuTrigger
 } from '../ui/dropdown-menu';
 import { User, Settings, LogOut, Copy, ExternalLink, Shield, HelpCircle } from 'lucide-react';
-import { useDemoContext } from '../../contexts/DemoContext';
-
 export function UserProfile() {
   const { user, isSignedIn } = useUser();
   const { signOut } = useClerk();
@@ -109,6 +107,7 @@ export function UserProfile() {
         )}
         
         {isDemoMode && (
+          <DropdownMenuItem>
             <HelpCircle className="mr-2 h-4 w-4" />
           </DropdownMenuItem>
         )}
