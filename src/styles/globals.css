@@ -1,40 +1,143 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================
+   MyHalal Crypto — Dark premium fintech design system
+   Near-black charcoal base + emerald accent (halal / trust / growth)
+   ============================================================ */
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --background: #f7f9f8;
+  --foreground: #0b1512;
+  --card: #ffffff;
+  --card-foreground: #0b1512;
+  --popover: #ffffff;
+  --popover-foreground: #0b1512;
+  --primary: #059669;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2f0;
+  --secondary-foreground: #0b1512;
+  --muted: #eef2f0;
+  --muted-foreground: #5b6b65;
+  --accent: #e6f4ee;
+  --accent-foreground: #065f46;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #dfe6e2;
+  --input: #dfe6e2;
+  --ring: #059669;
+
+  --positive: #059669;
+  --negative: #dc2626;
+  --warning: #d97706;
+
+  --chart-1: #059669;
+  --chart-2: #0ea5e9;
+  --chart-3: #f59e0b;
+  --chart-4: #8b5cf6;
+  --chart-5: #ec4899;
+
+  --radius: 0.75rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
+.dark {
+  --background: #070b0a;
+  --foreground: #e9efec;
+  --card: #0f1613;
+  --card-foreground: #e9efec;
+  --popover: #0f1613;
+  --popover-foreground: #e9efec;
+  --primary: #10b981;
+  --primary-foreground: #04140d;
+  --secondary: #17211d;
+  --secondary-foreground: #e9efec;
+  --muted: #17211d;
+  --muted-foreground: #8c9a94;
+  --accent: #16241e;
+  --accent-foreground: #6ee7b7;
+  --destructive: #f26d6d;
+  --destructive-foreground: #1a0505;
+  --border: #212e28;
+  --input: #1b2621;
+  --ring: #10b981;
+
+  --positive: #34d399;
+  --negative: #f26d6d;
+  --warning: #fbbf24;
+
+  --chart-1: #10b981;
+  --chart-2: #38bdf8;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
+  --chart-5: #f472b6;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  /* Tabular, aligned figures for all financial numbers */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
   }
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
+/* Subtle emerald glow used on hero + key CTAs */
+.glow-emerald {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 30%, transparent),
+    0 8px 40px -12px color-mix(in oklab, var(--primary) 45%, transparent);
 }
 
-
-
-/* Demo mode styles */
-.demo-mode-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.5rem;
-  background-color: rgba(245, 158, 11, 0.1);
-  color: rgb(245, 158, 11);
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-.dark .demo-mode-badge {
-  background-color: rgba(245, 158, 11, 0.2);
-  color: rgb(251, 191, 36);
+.bg-grid {
+  background-image: linear-gradient(to right, color-mix(in oklab, var(--border) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--border) 60%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
