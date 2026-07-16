@@ -1,0 +1,117 @@
+/* Dashboard specific styles */
+:root {
+  --primary-color: #00a651;
+  --primary-dark: #008a44;
+  --primary-light: #e6f7ef;
+  --gold-color: #d4af37;
+  --gold-dark: #b8860b;
+  --text-color: #333333;
+  --bg-color: #f8f9fa;
+  --card-bg: #ffffff;
+  --border-color: #e5e7eb;
+}
+
+.dark {
+  --primary-color: #00a651;
+  --primary-dark: #008a44;
+  --primary-light: #004d25;
+  --gold-color: #d4af37;
+  --gold-dark: #b8860b;
+  --text-color: #e5e7eb;
+  --bg-color: #121212;
+  --card-bg: #1f1f1f;
+  --border-color: #2d2d2d;
+}
+@keyframes marquee {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.animate-marquee {
+  display: inline-block;
+  animation: marquee 30s linear infinite;
+}
+
+/* Islamic-inspired patterns and elements */
+.islamic-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2300a651' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Gold accent for Islamic elements */
+.gold-accent {
+  color: #d4af37;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #00a651;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #008a44;
+}
+
+/* Prayer time indicator */
+.prayer-time-indicator {
+  background: linear-gradient(to right, #00a651, #d4af37);
+  height: 4px;
+  border-radius: 2px;
+}
+
+/* Card hover effects */
+.halal-card {
+  transition: all 0.3s ease;
+}
+
+.halal-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 15px -3px rgba(0, 166, 81, 0.1), 0 4px 6px -2px rgba(0, 166, 81, 0.05);
+}
+
+/* Halal badge glow effect */
+.halal-badge {
+  box-shadow: 0 0 10px rgba(0, 166, 81, 0.3);
+}
+
+/* Custom button styles */
+.islamic-button {
+  background: linear-gradient(to right, #00a651, #008a44);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.islamic-button:hover {
+  box-shadow: 0 4px 12px rgba(0, 166, 81, 0.2);
+}
+
+/* Gold button for premium features */
+.gold-button {
+  background: linear-gradient(to right, #d4af37, #b8860b);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.gold-button:hover {
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+}

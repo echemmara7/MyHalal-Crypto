@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" class="light">
+	<head>
+		<meta charset="UTF-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="description" content="MyHalal Crypto - Halal-compliant cryptocurrency platform" />
+		<meta name="theme-color" content="#00a651" />
+		<title>MyHalal Crypto</title>
+		<script>
+			// Fallback for Clerk authentication
+			window.clerkFallback = {
+				isAuthenticated: false,
+				setAuthenticated: function(value) {
+					this.isAuthenticated = value;
+					localStorage.setItem('auth', value ? 'true' : 'false');
+				},
+				getAuthenticated: function() {
+					return localStorage.getItem('auth') === 'true' || this.isAuthenticated;
+				}
+			};
+		</script>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script type="module" src="/src/main.jsx"></script>
+	</body>
+</html>
